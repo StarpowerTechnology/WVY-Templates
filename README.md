@@ -2,6 +2,21 @@
 
 3D website templates made with three.js. Each one lives in its own folder as a single HTML file, with no 3D models or image files. Shapes, materials and movement are all made in code.
 
+**This is an open source collection, and it keeps growing.** New templates are added regularly. Take one, put in your own words, change it and build on it. Star or watch the repo to see new ones as they arrive.
+
+Every template comes with:
+
+- `index.html`: the whole website in one file
+- `preview.gif` and stills, so you can see it before you open it
+- a `.skill` file that explains how it was made and what to change
+
+| Template | What it does |
+| --- | --- |
+| [Yarn Flamingo Titles](#yarn-flamingo-titles) | Three slides with titles that knit themselves |
+| [Yarn Rockstar Fall](#yarn-rockstar-fall) | A scroll story: off a cloud, through a roof and up to the camera |
+
+Have an idea for a template, or found a problem? [Open an issue](https://github.com/StarpowerTechnology/WVY-Templates/issues).
+
 ## Yarn Flamingo Titles
 
 [![A knitted flamingo in purple grass while the words Your Brand Here knit themselves together](yarn-flamingo-titles/preview.gif)](yarn-flamingo-titles/index.html)
