@@ -1,0 +1,104 @@
+---
+name: yarn-rockstar-fall
+description: Build a scroll-driven three.js story website with a knitted yarn character, knitted 3D words, a painted sky, and a guitar that collides with the body. Use for scroll films, landing page templates, yarn characters or scenes like the Yarn Rockstar.
+---
+
+# Yarn rockstar fall
+
+A website template in one HTML file of about 85,000 characters: one continuous 26.5 second film driven by scroll, no model or image files. The finished page is `index.html` in the same folder as this skill. Copy it and change it; do not start from nothing.
+
+It loads three.js 0.180.0 from jsDelivr (keep the version pinned) and the Figtree font from Google Fonts for the small hints.
+
+## The story
+
+| Film time (s) | What happens | Words |
+| --- | --- | --- |
+| 0 to 0.6 | Sits on a wool cloud playing a flying V | Your Brand Here |
+| 0.6 to 4.4 | Swings the guitar to his back, stands, walks to the edge, crouches | Letters fly off |
+| 4.4 to 6.2 | Leaps | Letters rise in from below |
+| 6.2 to 9.5 | Falls past clouds for as long as the visitor waits | Your Message Here |
+| 9.5 to 11.4 | Drops through the roof at 10.76, hits the floor at 10.92, seen through the window | |
+| 11.4 to 14.2 | Pushes up, kneels, stands, shakes it off | |
+| 14.2 to 24.3 | Walks out of the door and up the path | Your Logo Here |
+| 24.3 to 26.5 | Swings the guitar to the front and throws the horns | |
+
+## Quick changes
+
+| Want | Change |
+| --- | --- |
+| Other words | The three lines of `WORDS` at the top of the script, and the `<h1>` |
+| Letter colours | `front` and `back` in `phrases` |
+| Where words sit | The `hang(...)` calls in `shoot`: across, up, width share, height share, distance |
+| Clothes and skin | The `pick(...)` lists above `zebra`. Give 3 or more close shades each |
+| Poses | `POSES`: film time, then only the numbers that differ from `base` |
+| Camera | `SHOTS`: time, follow him or not, position, look, lens, width that must fit |
+| Walk route | `PATH` |
+| Scroll length | `main{height:1500vh}` |
+| Hole in the roof | `HIT`, `tR` (roof) and `tF` (floor) |
+
+## How each part is made
+
+### Yarn stitch
+1. `stitchUnit` models one V stitch: two fat curved tubes, a flat backing and 4 loose hairs, in a cell from 0 to 1.
+2. `Knit(columns, rows, colour)` covers any tube-like surface f(u,v). Each cell stores its 4 corners, normal and colour. The vertex shader bends the stitch into the cell, so one small model fits every shape.
+3. The fragment shader adds twisted plies as colour and relief. They fade out with `fwidth` when they get smaller than a pixel, which stops shimmer.
+4. Every stitch varies in brightness by about 13%.
+5. Patterns such as zebra stripes are chosen per stitch, like real intarsia knitting.
+6. An invisible plain mesh of the same cells casts the shadow.
+
+### Rockstar
+- Torso, head, hands, shoes, guitar and strap are `Knit` surfaces built once. The head is a ball pushed by a list of soft bumps for nose, cheeks, lips and jaw.
+- Arms and legs are `Limb`s. Two-bone reach finds the elbow or knee, then the whole tube is knitted again along the bent curve every frame, so there are no joints to see.
+- Hair is 900 plied strands. Each bends in the vertex shader toward one vector, a damped spring that follows gravity and wind. It is pushed out of the skull and parted from the face.
+- A pose is 33 numbers blended with smoothstep. Breathing, strumming, flailing and the walk cycle are added on top.
+- The walk plants each foot by distance travelled, so feet do not slide. When scrolling stops he settles to a standing pose.
+
+### Guitar collision
+1. The guitar is about 95 small balls in its own space: three rows along each wing and one along the neck.
+2. The body is an elliptical trunk, a head ball, and a capsule for each thigh and shin.
+3. `untangle` measures every ball against the body, sums the pushes and the turning force, moves the guitar and repeats up to 24 times.
+4. Hands are placed after that, from the guitar's final position.
+5. `swivel` turns each elbow round the shoulder-to-hand line until the sleeve clears the guitar and the ribs.
+6. Seated, his right thigh sits in the notch of the V. Start from a pose that nearly fits; the solver should only correct it.
+7. `probe` holds the remaining overlap in metres. Sweep the film and check it stays under 0.004 for the body and 0.008 for the sleeves. Hands are left out because they touch the guitar on purpose.
+
+### Knitted words
+- `FONT` describes each glyph as strokes made of points and arcs. A stroke becomes a stuffed tube with round ends.
+- Each stroke is knitted twice: the coloured tube, and a wider dark one behind it, so words read on any sky.
+- `wrap` sets lines for the screen shape. `pose` moves each letter in and out with its own delay.
+- `hang` places words for the film camera before the visitor's own drag is added, so dragging shows their depth.
+
+### Sky, clouds, house
+- **Sky:** 9,500 brush strokes on a dome. Each has a clock; every 13 seconds it picks a new place, angle and colour and is painted in again. Strokes turn upright while he falls.
+- **Clouds:** groups of ellipsoids covered in twisted wool squiggles. Squiggles inside a neighbouring ellipsoid are skipped. Falling moves the clouds, wrapped over 34 units, so the fall never ends.
+- **House:** birch boards, glazed shingles, velvet, terrazzo, brass, a shag rug, wet pebbles and quilted corduroy hills. All patterns are shader code in `craft`.
+- **Crash:** shingles and boards inside the hole follow thrown paths worked out from film time, so scrolling back rebuilds the roof.
+
+### Scroll and time
+- Scroll sets a target film time; the film chases it at up to 2.4 times real speed.
+- `AIR` lists stretches where he is off the ground. He never stops inside one: the film runs to the end of it at real speed, in the last scroll direction.
+- The roof plays in slow motion.
+- Almost everything is worked out from film time, so any moment can be tested with `seek(time)` in the console.
+
+### Lens
+One pass does depth of field from the depth buffer, filmic tone, vignette and grain. Focus follows his chest, with slow pulls to the clouds and the window. After 3 seconds of rest the camera drifts by itself.
+
+## Problems already solved
+
+| Seen | Cause and fix |
+| --- | --- |
+| Letters with closed rings (o, a, d) missing | 0 divided by 0 at the round ends. Rings have no ends, so skip that sum |
+| Sleeves and letters turn black | A shared palette colour was multiplied again and again. Use `.clone()` first |
+| Clouds look like cereal or straw | Plain rings or thin sticks. Use fat loose squiggles with twisted plies |
+| Guitar through thighs or forearm | Collision above, knees apart, elbow forward |
+| Legs sink through the floor lying down | Feet too close to the hips, so knees bend down. Stretch the legs |
+| Debris hides him after the crash | Push landing spots outside an oval round his body |
+| Hills drawn behind the sky | Sky depth must be beyond everything: 0.9993 and up |
+| Shader error at `#define` | Put a line break between added code and the three.js shader |
+
+## Checks before delivery
+
+- Render every row of the story table on a wide and a phone screen.
+- Sweep `probe` over the whole film.
+- Scroll forward, stop in the fall, scroll on, then scroll all the way back.
+- If it is slow, lower the squiggle density in `puff` and the grass count first. Resolution drops by itself on slow devices.
