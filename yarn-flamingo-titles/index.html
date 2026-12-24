@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Yarn Flamingo Titles</title>
+<meta name="claude:search" content="A three-slide website template in 3D. A flamingo knitted from thousands of yarn stitches stands in purple grass under a sky that keeps painting itself in brush strokes. Scrolling moves the camera between three angles, each with placeholder words that knit themselves out of flying yarn stitches.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Caprasimo;src:url(https://cdn.jsdelivr.net/npm/@fontsource/caprasimo@5.3.1/files/caprasimo-latin-400-normal.woff2)}
+html{scroll-snap-type:y mandatory;scrollbar-width:none;background:#3aa6b0}
+body{margin:0;color:#fff6dc;font:400 clamp(46px,8.2vw,136px)/.94 Caprasimo,Georgia,serif;user-select:none;touch-action:pan-y;cursor:grab}
+canvas{position:fixed;inset:0;z-index:-1}
+section{height:100vh;height:100svh;box-sizing:border-box;padding:6vmin 6vw;display:flex;align-items:center;scroll-snap-align:start;scroll-snap-stop:always}
+h2{color:transparent;font:inherit;margin:0;width:min-content;text-wrap:balance}
+section:nth-of-type(2){justify-content:flex-end}
+@media(max-aspect-ratio:1/1){section{align-items:flex-start;padding-top:9vh}h2{width:auto}}
+#tip{position:fixed;inset:auto 0 20px;text-align:center;font:500 13px system-ui;transition:opacity 1s;pointer-events:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+</head><body>
+<section><h2>Your Brand Here</h2></section>
+<section><h2>Your Message Here</h2></section>
+<section><h2>Your Logo Here</h2></section>
+<div id="tip">Scroll for slides, drag to look, WASD to fly, Shift and scroll to zoom</div>
+<script type="module">
+import * as T from 'three'
+// ── helpers
+const {sin,cos,PI,min,max,exp,floor,random}=Math,TAU=PI*2,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),C=c=>new T.Color(c)
+const rnd=(a=1,b=0)=>b+random()*(a-b),mix=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>(x=min(1,max(0,(x-a)/(b-a))),x*x*(3-2*x)),wob=(t,k)=>sin(t+k)*.5+sin(t*2.3+k*7)*.3+sin(t*4.1+k*3)*.2
+const scene=new T.Scene(),bird=new T.Group(),time={value:0},SD=V(-.42,.36,.83).normalize();scene.add(bird)
+// any surface is f(u,v) → point
+const surf=(f,nu,nv)=>{const P=[],N=[],U=[],I=[],e=1e-3;for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv,w=min(.997,max(.003,u)),a=i*(nv+1)+j,b=a+nv+1
+  P.push(...f(u,v));N.push(...f(w+e,v).sub(f(w-e,v)).cross(f(w,v+e).sub(f(w,v-e))).normalize());U.push(u,v);if(i<nu&&j<nv)I.push(a,b,a+1,b,b+1,a+1)}
+  const g=new T.BufferGeometry();[['position',P,3],['normal',N,3],['uv',U,2]].forEach(([k,d,n])=>g.setAttribute(k,new T.Float32BufferAttribute(d,n)));return g.setIndex(I)}
+const tube=(c,r,nu,nv=8)=>surf((u,v)=>{const e=.2/nu,t=c(u+e).sub(c(u-e)).normalize(),a=V(.31,.2,.93).cross(t).normalize(),R=r.call?r(u):r;return c(u).addScaledVector(a,cos(v*TAU)*R).addScaledVector(t.cross(a),sin(v*TAU)*R)},nu,nv)
+
+// ── material factory: H relief, K colour, B bend of the world point w
+const NOISE=`uniform float time;const vec3 SD=vec3(${SD.toArray()});float h3(vec3 p){p=fract(p*vec3(.1031,.103,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float N(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0,1);return mix(mix(mix(h3(i),h3(i+e.yxx),f.x),mix(h3(i+e.xyx),h3(i+e.yyx),f.x),f.y),mix(mix(h3(i+e.xxy),h3(i+e.yxy),f.x),mix(h3(i+e.xyy),h3(i+e.yyy),f.x),f.y),f.z);}
+`
+const sway='w.xz+=vec2(sin(time*.9),sin(time*.63))*w.y*w.y*.0035;'
+const bend=(s,B,k)=>{s.uniforms.time=time;s.uniforms.knit=k;s.vertexShader='varying vec3 q,wp,io;varying vec2 uu;uniform float knit;'+NOISE+s.vertexShader.replace('#include <project_vertex>',`mat4 iM=mat4(1);
+  #ifdef USE_INSTANCING
+  iM=instanceMatrix;
+  #endif
+  vec3 w=(modelMatrix*iM*vec4(transformed,1)).xyz;q=position;io=iM[3].xyz;uu=uv;${B}wp=w;vec4 mvPosition=viewMatrix*vec4(w,1);gl_Position=projectionMatrix*mvPosition;`).replace('#include <shadowmap_vertex>','worldPosition.xyz=wp;\n#include <shadowmap_vertex>')}
+const M=(o,H,K,B=sway)=>{const m=new T.MeshPhysicalMaterial({side:2,roughness:1,...o});m.customProgramCacheKey=()=>H+K+B;m.B=B;m.k={value:1}
+  m.onBeforeCompile=s=>{bend(s,B,m.k);s.fragmentShader='varying vec3 q,wp,io;varying vec2 uu;'+NOISE+`float H(vec3 p,vec2 u){${H};}vec3 em;\n`+s.fragmentShader
+    .replace('#include <color_fragment>',`#include <color_fragment>
+      {vec3 c=diffuseColor.rgb,p=q;vec2 u=uu;float h=H(p,u),bl=pow(max(dot(normalize(wp-cameraPosition),SD),0.),3.);em=vec3(0);${K};diffuseColor.rgb=c;}`)
+    .replace('#include <normal_fragment_maps>',`{float h=H(q,uu);vec3 X=dFdx(-vViewPosition),Y=dFdy(-vViewPosition),r=cross(Y,normal);float d=dot(X,r);
+      vec3 g=sign(d)*((H(q+dFdx(q),uu+dFdx(uu))-h)*r+(H(q+dFdy(q),uu+dFdy(uu))-h)*cross(normal,X));if(abs(d)>1e-12)normal=normalize(abs(d)*normal-g*min(1.,abs(d)*1.6/max(length(g),1e-9)));}`)
+    .replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=em;')
+    .replace('#include <opaque_fragment>','outgoingLight=clamp(outgoingLight,0.,20.);if(!(dot(outgoingLight,vec3(1))>=0.))outgoingLight=vec3(0);\n#include <opaque_fragment>')};return m}
+// twisted three-ply yarn: n = twists along the thread
+const yarn=(n,color=0xffffff,B)=>M({color,sheen:.7,sheenRoughness:.45,sheenColor:0xff9ac8},`float a=fract(u.x*${n}.+u.y*2.);return .012*sqrt(a*(1.-a))+.002*N(vec3(a*9.,u*vec2(${n*6},9.)))`,
+  `float a=fract(u.x*${n}.+u.y*2.);c*=mix(.5,1.2,sqrt(4.*a*(1.-a)))*(.82+.36*N(vec3(a*14.,u.x*${n*5}.,u.y*20.+io.x*9.)));em=c*(.14+.4*bl)`,B)
+const add=(g,m,p=bird)=>{const o=new T.Mesh(g,m);p.add(o);return shade(o)}
+const shade=(o,cast=true)=>{o.castShadow=cast;o.receiveShadow=true;o.frustumCulled=false;o.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:2});o.customDepthMaterial.onBeforeCompile=s=>bend(s,o.material.B,o.material.k);o.customDepthMaterial.customProgramCacheKey=()=>o.material.B;return o}
+const inst=(g,m,L,p=bird,cast)=>{const o=new T.InstancedMesh(g,m,L.length);L.forEach(([a,c],i)=>{o.setMatrixAt(i,a);o.setColorAt(i,c)});p.add(o);return shade(o,cast)}
+const basis=(x,y,z,p,sx,sy=sx,sz=sx)=>new T.Matrix4().makeBasis(x,y,z).scale(V(sx,sy,sz)).setPosition(p)
+
+// ── knitting: a form is [x,y,radius,sideRadius] along a spine, covered in real V stitches
+const form=P=>{const c=new T.CatmullRomCurve3(P.map(p=>V(p[0],p[1]))),q=new T.CatmullRomCurve3(P.map(p=>V(p[2],p[3]??p[2])));return(u,a)=>{u=min(1,max(0,u));const p=c.getPoint(u),t=c.getTangent(u),r=q.getPoint(u);return V(p.x-t.y*cos(a)*r.x,p.y+t.x*cos(a)*r.x,sin(a)*r.y)}}
+const frame=(f,u,a)=>{const y=f(u+.002,a).sub(f(u-.002,a)).normalize(),x=f(u,a+.02).sub(f(u,a-.02)).normalize();return[x,y,x.clone().cross(y),f(u,a)]}
+const leg=s=>tube(u=>V(s*(.03+.3*ss(0,.85,u)),-.35+1.55*u,.34*sin(u*PI)-.12),u=>.05+.225*sin(u*PI)**.6,8,6),both=(a,b)=>{const g=a.clone(),n=a.attributes.position.count;for(const k in a.attributes)g.setAttribute(k,new T.Float32BufferAttribute([...a.attributes[k].array,...b.attributes[k].array],a.attributes[k].itemSize));return g.setIndex([...a.index.array,...[...b.index.array].map(i=>i+n)])}
+const stitch=both(leg(1),leg(-1)),hair=surf((u,v)=>V((v-.5)*.03*(1.1-u)+.25*u*u,u*.9,.25*sin(u*3)),5,1),wool=yarn(3),fluff=M({},'return 0.','em=c*(.12+.9*bl)'),cores=[]
+const knit=(f,n0,col,p=bird,m=wool,fz=2)=>{const L=[],Z=[],e=.002,rad=u=>f(u,0).distanceTo(f(u,PI))/2;let R=0,d=0;for(let u=0;u<1;u+=.02)R=max(R,rad(u))
+  for(let u=e;u<1-e;u+=e){const n=max(8,2*Math.round(n0*rad(u)/R/2)),w=TAU*rad(u)/n;d+=f(u,1).distanceTo(f(u+e,1));if(d<w*.7)continue;d=0
+    for(let j=0;j<n;j++){const a=j/n*TAU,b=frame(f,u,a),W=f(u,a+PI/n).distanceTo(f(u,a-PI/n)),c=col(u,a).offsetHSL(rnd(.012,-.012),0,rnd(.03,-.03)),k=basis(...b,W,w,w);L.push([k,c])
+      for(let i=fz;i--;)Z.push([k.clone().multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(rnd(1.9,.4),rnd(TAU),rnd(TAU)))),c])}}
+  inst(stitch,m,L,p,fz>0);if(fz)inst(hair,fluff,Z,p,false);cores.push(add(surf((u,v)=>f(u,v*TAU),50,28),M({color:col(.5,0).multiplyScalar(.6)},'return 0.','',m.B),p))}
+const ramp=(...s)=>(u,a)=>{let i=0;while(i<s.length-2&&s[i+1][0]<u)i++;return C(s[i][1]).lerp(C(s[i+1][1]),ss(s[i][0],s[i+1][0],u)).multiplyScalar(.86+.14*cos(a))}
+
+// ── the flamingo
+const body=form([[-1.02,1.5,.03],[-.8,1.56,.15,.13],[-.42,1.68,.36,.3],[.02,1.76,.45,.37],[.36,1.8,.36,.3],[.55,1.84,.16,.14],[.6,1.85,.03]])
+knit(body,58,ramp([0,0xff6aa6],[.5,0xff4a90],[1,0xff80ac]))
+knit(form([[.2,1.84,.3,.26],[.52,1.9,.27,.23],[.8,2.08,.18,.16],[.86,2.42,.125],[.68,2.76,.1],[.52,3.08,.092],[.58,3.36,.1],[.76,3.5,.158,.14],[.92,3.47,.13,.115],[1.02,3.42,.07]]),52,ramp([0,0xff6a9e],[.5,0xff86b0],[1,0xffa2bc]))
+knit(form([[.9,3.47,.1,.085],[1.06,3.43,.105,.085],[1.2,3.33,.09,.07],[1.27,3.17,.055,.045],[1.26,3.05,.012]]),24,(u,a)=>u<.56?C(0xffe2b8):C(0x1c1022))
+const eyeM=M({color:0x120714,roughness:.05,clearcoat:1},'return 0.','')
+for(const s of[1,-1]){const e=add(new T.SphereGeometry(.036,24,16),eyeM);e.position.set(.83,3.54,s*.137);const r=add(tube(u=>V(cos(u*TAU)*.05,sin(u*TAU)*.05),.014,50),yarn(24,0xffe9c4));r.position.set(.83,3.54,s*.132);r.rotation.x=s*-.25}
+// wings and tail: every feather is four nested loops of yarn
+const loop=k=>tube(u=>{const y=(1-cos(u*TAU))/2;return V(.21*k*sin(u*TAU)*(1.25-.5*y),.04+(.3+.66*k**.3-.0)*y*(.72+.28*k),.16*y*y+.05*(1-k))},.03,44,6),feather=[.75,.5,.25].reduce((g,k)=>both(g,loop(k)),loop(1)),plume=yarn(26),F=[]
+const plumeAt=(u,a,len,c,lift,turn=0)=>{const[x,y,z,p]=frame(body,u,a),d=y.clone().negate().applyAxisAngle(z,turn);F.push([basis(d.clone().cross(z),d,z,p.addScaledVector(z,lift),len*rnd(1.08,.95),len*rnd(1.06,.94),len),c.offsetHSL(rnd(.01,-.01),0,rnd(.03,-.03))])}
+for(const s of[1,-1])[[.37,.62,0x24102c,.05,6],[.44,.56,0xb8125c,.07,7],[.51,.48,0xec2478,.09,8],[.58,.4,0xff4a92,.105,8],[.65,.32,0xff66a2,.115,8],[.71,.25,0xff7dae,.12,7]].forEach(([u,l,c,h,n])=>{for(let i=0;i<n;i++)plumeAt(u+rnd(.012,-.012),s*mix(.42,1.95,(i+.5)/n),l,C(c),h,s*rnd(.1,-.06))})
+for(let i=0;i<11;i++)plumeAt(.13+.02*(i%3),mix(-1.5,1.5,i/10),.42,C(i%2?0xff62a0:0xff92b8),.03,mix(.35,-.35,i/10))
+inst(feather,plume,F)
+// legs: three strands cabled round a path
+const cable=(P,r,n,c)=>{const q=new T.CatmullRomCurve3(P.map(p=>V(...p)),false,'catmullrom',.12);for(let k=3;k--;)add(tube(u=>{const t=q.getTangent(min(1,max(0,u))),a=V(.31,.2,.93).cross(t).normalize(),w=u*n*TAU+k*TAU/3;return q.getPoint(min(1,max(0,u))).addScaledVector(a,cos(w)*r).addScaledVector(t.cross(a),sin(w)*r)},r*1.12,n*26,8),yarn(n*7,c))}
+const foot=(x,y,z,d)=>[-.45,0,.45].forEach(a=>cable([[x,y,z],[x+.17*cos(a),y+.02-d*.1,z+.17*sin(a)],[x+.33*cos(a),y-.02-d*.24,z+.33*sin(a)]],.02,3,0xf0508a))
+cable([[-.02,1.42,.1],[-.03,.86,.09],[0,.8,.09],[.02,.04,.08]],.034,11,0xff6a98);foot(.02,.05,.08,0)
+cable([[.05,1.42,-.12],[-.34,1.02,-.16],[-.37,.96,-.16],[.22,.72,-.13]],.032,9,0xff6a98);foot(.22,.72,-.13,1)
+for(const[x,y,z]of[[-.01,.83,.09],[-.37,.98,-.16]])knit(form([[x-.05,y+.07,.02],[x,y,.075],[x+.04,y-.08,.02]].map(p=>p)),16,()=>C(0xff5a90),(g=>(g.position.z=z,bird.add(g),g))(new T.Group()))
+// the ball it was knitted from
+const ball=add(tube(u=>{const k=floor(u*15),z=(u*15-k-.5)*1.1,a=u*TAU*135;return V(cos(a),sin(a)).multiplyScalar(Math.sqrt(1-z*z)).setZ(z).applyEuler(new T.Euler(k*1.3,k*2.1,0)).multiplyScalar(.35+.006*k)},.024,3400,7),yarn(900,0xffc62e));ball.position.set(1.7,.42,-1.7)
+add(tube(u=>V(mix(1.6,.05,u)+.25*sin(u*9),.07+.03*sin(u*21),mix(-1.3,.1,u)+.28*sin(u*7)),.017,300),yarn(100,0xffb21a));cores.push(add(new T.SphereGeometry(.36,48,32),M({color:0xc97800},'return 0.',''),ball))
+
+// ── wool clouds, knitted too
+const drift='w.x+=sin(time*.05+w.z)*1.5;w.y+=sin(time*.4+w.x*.3)*.12;',cloudW=yarn(3,0xffffff,drift)
+for(const[x,y,z,s]of[[-13,10,24,1],[13,14,27,1.25],[-17,9,-20,1.1],[-24,12,3,1.2],[19,8,-22,1]])for(let i=0;i<5;i++){const g=new T.Group(),r=s*(2.4-.5*Math.abs(i-1.9));g.position.set(x+(i-2)*1.8*s,y+rnd(.6,-.2),z+rnd(1,-1));g.rotation.set(rnd(3),rnd(3),0);scene.add(g)
+  knit(form([[-r,0,.05],[-r*.8,0,r*.6],[0,0,r],[r*.8,0,r*.6],[r,0,.05]]),26,(u,a)=>C(0xffffff).lerp(C(0xffd9de),rnd(.6)),g,cloudW,0)}
+
+// ── the headings, knitted: each h2 is drawn small, puffed up by distance to its edge, and covered in stitches that fly in
+await document.fonts.load('9px Caprasimo').catch(()=>{})
+const fly=`vec3 l=(iM*vec4(transformed,1)).xyz;float r=h3(floor(io*97.)),e=smoothstep(0.,1.,(knit*1.4-(floor(-io.y)+io.x/4.6)/3.-r*.1)/.3),g=1.-e,a=g*5.+r*6.28;
+  l=io+(l-io)*min(1.,e*1.4)+g*vec3(cos(a),sin(a)-1.6*g,1.+sin(a*1.3));l+=vec3(0,.035*sin(time*1.9-io.x*1.7),.07*sin(time*1.4-io.x*1.5-io.y))*e;w=(modelMatrix*vec4(l,1)).xyz;`
+const backed=both(stitch,surf((u,v)=>V(1.3*v-.65,1.5*u-.4,-.12),1,1)),words=[...document.querySelectorAll('h2')].map(h=>{
+  const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),t=h.textContent.trim().split(/\s+/),E=116,font=E*1.04+'px Caprasimo,Georgia,serif';c.font=font
+  const W=c.canvas.width=Math.ceil(max(...t.map(x=>c.measureText(x).width))/4+8)*4,Y=c.canvas.height=t.length*E+36;Object.assign(c,{font,lineWidth:14,lineJoin:'round',strokeStyle:'#f00',fillStyle:'#fff'})
+  for(const f of['strokeText','fillText'])t.forEach((x,i)=>c[f](x,12,(i+.86)*E))
+  const D=c.getImageData(0,0,W,Y).data,on=(x,y,k)=>x>=0&&y>=0&&x<W&&y<Y&&D[(y*W+x)*4+k]>127,edge=(x,y,k,R)=>{let d=R*R;if(!on(x,y,k))return 0;for(let i=-R;i<=R;i++)for(let j=-R;j<=R;j++)if(i*i+j*j<d&&!on(x+i,y+j,k))d=i*i+j*j;return Math.sqrt(1-(1-Math.sqrt(d)/R)**2)}
+  const nx=W/4,ny=Y/3,Z=[],L=[],F=[],at=(i,j)=>Z[min(ny-1,max(0,j))*nx+min(nx-1,max(0,i))];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)Z.push(.15*edge(i*4,j*3,0,7)+.15*edge(i*4,j*3,1,12))
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)if(on(i*4,j*3,0)){const w=4/E,a=(at(i+1,j)-at(i-1,j))/2/w,b=(at(i,j-1)-at(i,j+1))/1.5/w,z=V(-a,-b,1).normalize(),y=V(0,1,b).normalize(),face=on(i*4,j*3,1),k=basis(y.clone().cross(z),y,z,V(i*w,-j*w*.75,at(i,j)),w*min(1.7,Math.hypot(1,a)),w*min(1.7,Math.hypot(1,b)),w),q=C(face?0xfff3d6:0x6a18a0).multiplyScalar(face?rnd(1.32,1.02):rnd(1.2,.7))
+    L.push([k,q]);if(face)F.push([k.clone().multiply(new T.Matrix4().makeRotationFromEuler(new T.Euler(rnd(1.9,.6),rnd(TAU),rnd(TAU)))),q])}
+  const g=new T.Group(),m=yarn(3,0xffffff,fly),f=M({},'return 0.','em=c*(.12+.9*bl)',fly);f.k=m.k;m.k.value=0;scene.add(g);inst(backed,m,L,g);inst(hair,f,F,g,false);t.forEach((x,i)=>{const w=(c.measureText(x).width+24)/E,o=new T.Mesh(new T.PlaneGeometry(w,1),m);o.position.set(w/2,-i-.6,.25);o.visible=false;o.word=1;g.add(o);cores.push(o)});return Object.assign(g,{k:m.k,W:W/E,H:Y/E})})
+
+// ── purple grass
+const hill=(x,z)=>{const d=Math.hypot(x,z);return ss(5,30,d)*(1.2*sin(x*.13+1)*cos(z*.11)+.5*sin(x*.31+z*.2))+ss(30,90,d)*3}
+const tint='float n=N(vec3(wp.xz*.35,1.)),m=N(vec3(wp.xz*1.7,4.));vec3 deep=vec3(.045,.008,.13),mid=mix(vec3(.07,.02,.6),vec3(.17,.025,.7),n),tip=mix(vec3(.38,.17,1.),vec3(.8,.22,.95),m*n*1.7);'
+const land=add(surf((u,v)=>{const q=u*u*130,x=cos(v*TAU)*q,z=sin(v*TAU)*q;return V(x,hill(x,z),z)},90,120),M({},'return .05*N(p*9.)',tint+'c=mix(mix(deep,mid,.35),mix(mid,tip,.3),smoothstep(8.,40.,length(wp.xz)));em=c*.15*bl',''),scene);land.castShadow=false;cores.push(land)
+const blade=surf((u,v)=>V((v-.5)*.05*(1-u**2.2),u,.38*u*u),5,1),G=[],n=blade.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,i%2-.5,.9,.3)
+for(let i=0;i<140000;i++){const a=rnd(TAU),q=.05+48*random()**1.9,x=cos(a)*q,z=sin(a)*q;const h=(.2+.3*random()**2+.12*sin(x*2.1+sin(z*1.7)*2))*mix(.55,1,ss(0,1.6,q))*(1+q*.02),y=rnd(TAU);G.push([basis(V(cos(y),0,sin(y)),V(0,1),V(-sin(y),0,cos(y)),V(x,hill(x,z)-.02,z),(1+q*.09)*rnd(1.2,.5),max(.12,h),h),C(0xffffff).multiplyScalar(rnd(1.25,.7))])}
+inst(blade,M({roughness:.8,sheen:.25,sheenColor:0x9a60ff},'return 0.',tint+'c*=mix(mix(deep,mid,smoothstep(0.,.55,u.x)),tip,smoothstep(.5,1.,u.x));em=c*(.05+.9*bl*u.x)',
+  'float g=N(vec3(w.xz*.45-time*vec2(.9,.6),time*.2));w.xz+=uv.x*uv.x*vec2(-.34,-.2)*(g-.25)+uv.x*.03*sin(time*3.+w.x*9.+w.z*7.);vec3 b=iM[3].xyz;w=mix(b,w,smoothstep(.9,2.2,distance(b,cameraPosition)));'),G,scene,false)
+
+// ── light and renderer
+const R=new T.WebGLRenderer({powerPreference:'high-performance',preserveDrawingBuffer:true}),sun=new T.DirectionalLight(0xffe4c4,4.6);document.body.append(R.domElement);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap
+sun.position.copy(SD).multiplyScalar(20);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,far:50});sun.shadow.mapSize.set(4096,4096);sun.shadow.normalBias=.02;scene.add(sun);scene.fog=new T.FogExp2(0xf0a08c,.009)
+
+// ── the sky: a canvas that is never cleared, on which 90 brushes never stop painting
+const paint=new T.WebGLRenderTarget(4096,1024,{depthBuffer:false}),step={value:9},flat=new T.Camera(),brushes=new T.InstancedBufferGeometry().copy(new T.PlaneGeometry(1,1,16,1));brushes.instanceCount=180;paint.texture.wrapS=T.RepeatWrapping
+const quad=(g,m)=>{const s=new T.Scene(),o=new T.Mesh(g,m);o.frustumCulled=false;s.add(o);return s}
+const strokes=quad(brushes,new T.ShaderMaterial({transparent:true,depthTest:false,side:2,uniforms:{time,step},vertexShader:NOISE+`uniform float step;varying vec2 u;varying vec4 k;varying vec3 c;vec3 s;float r(float k){return fract(sin(dot(s+k,vec3(12.9898,78.233,37.719)))*43758.5453);}
+  void main(){u=uv;float i=float(gl_InstanceID/2),d,t,n;s=vec3(i,1.,3.);d=1.2+r(1.)*1.6;t=time/d+r(2.);n=floor(t);s=vec3(i,n,3.);
+  float az=(r(0.)-.5)*6.2832,z=sign(az),el=-.1+1.67*pow(r(7.),1.5);vec2 o=vec2(mod(az-atan(SD.x,SD.z)+9.4248,6.2832)-3.1416,el-asin(SD.y));float R=length(o),a=mix(.7*sin(az*2.5+el*4.)+.5*sin(el*8.),atan(o.y,o.x)+1.57,exp(-R*R*4.))+(r(3.)-.5)*.3;
+  float e=el+(r(5.)-.5)*.16+.12*(N(vec3(az*3.,el*6.,1.))-.5);
+  c=mix(vec3(1.,.62,.24),vec3(.98,.4,.38),smoothstep(-.02,.13,e));c=mix(c,vec3(.22,.62,.68),smoothstep(.14,.27,e));c=mix(c,vec3(.03,.42,.6),smoothstep(.25,.46,e));c=mix(c,vec3(.05,.2,.5),smoothstep(.45,1.,e));
+  c=mix(c,vec3(1.,.86,.5),exp(-R*R*22.)*.85);if(r(11.)<.13)c=mix(c,r(12.)<.5?vec3(1.,.6,.6):vec3(.98,.93,.7),.45);c*=.86+.26*r(9.);
+  k=vec4(t-n-step/d,t-n,r(4.),0);float big=step>1.?1.5:1.;vec2 p=vec2((uv.x-.5)*.2,(uv.y-.5)*.026+.05*(r(6.)-.5)*uv.x*(1.-uv.x)*4.)*big;p=mat2(cos(a),sin(a),-sin(a),cos(a))*p;
+  az+=p.x/max(.15,cos(el));if(gl_InstanceID%2==1)az-=z*6.2832;gl_Position=vec4(az/3.1416,(el+p.y+.1)/.835-1.,0,1);}`,
+  fragmentShader:NOISE+`varying vec2 u;varying vec4 k;varying vec3 c;void main(){if(u.x<k.x||u.x>k.y)discard;float b=N(vec3(u.y*22.+k.z*90.,u.x*2.5,k.z*9.))*.6+N(vec3(u.y*60.,u.x*5.,3.))*.4,e=abs(u.y-.5)*2.;
+  gl_FragColor=vec4(c*(.74+.5*b+.12*smoothstep(.6,.85,e)),smoothstep(1.,.8,e+.24*b)*smoothstep(0.,.05,u.x+.05*b)*smoothstep(1.02,.84,u.x+.3*b)*smoothstep(.16,.34,b+.4*(1.-u.x)));}`}))
+const dab=()=>{R.autoClear=false;R.setRenderTarget(paint);R.render(strokes,flat);R.setRenderTarget(null);R.autoClear=true}
+for(let i=0;i<240;i++){time.value=i*2.9;dab()}
+const skyM=new T.ShaderMaterial({side:1,depthWrite:false,uniforms:{m:{value:paint.texture},time},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1);gl_Position.z=gl_Position.w*.99999;}',
+  fragmentShader:NOISE+`varying vec3 d;uniform sampler2D m;vec3 S(vec2 u){return textureLod(m,u,0.).rgb;}void main(){vec3 n=normalize(d);vec2 u=vec2(atan(n.x,n.z)/6.2832+.5,(max(asin(n.y),-.09)+.1)/1.67),e=vec2(.0003,.0012);
+  vec3 c=S(u);float b=dot(S(u+e)-S(u-e),vec3(1));c*=c*(1.+clamp(b*1.1,-.35,.5));float g=max(dot(n,SD),0.);gl_FragColor=vec4(c*1.25+vec3(1.,.7,.3)*(pow(g,30.)*.25+pow(g,400.)*1.5),1);}`})
+const dome=quad(new T.SphereGeometry(1,48,32),skyM);scene.environment=new T.PMREMGenerator(R).fromScene(dome,0,.1,10).texture;scene.environmentIntensity=.75;const sky=dome.children[0].clone();sky.renderOrder=-1;scene.add(sky)
+
+// ── lens: depth of field, filmic tone, vignette and grain in one pass
+const cam=new T.PerspectiveCamera(35,1,.1,400),rt=new T.WebGLRenderTarget(8,8,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(8,8,T.FloatType)}),L={t:{value:rt.texture},z:{value:rt.depthTexture},f:{value:7},k:{value:1},r:{value:new T.Vector2()},time}
+const lens=quad(new T.PlaneGeometry(2,2),new T.ShaderMaterial({depthTest:false,uniforms:L,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0,1);}',fragmentShader:`varying vec2 u;uniform sampler2D t,z;uniform float f,k,time;uniform vec2 r;
+  float D(vec2 p){return 40./(400.-texture2D(z,p).x*399.9);}float coc(float d){return min(abs(1./f-1./d)*k,d>150.?.4:1.)*r.y*.014;}
+  void main(){float d=D(u),s0=coc(d),q=r.y*.014,st=q*q/140.,n=1.,R=st,a=fract(sin(dot(u,vec2(12.9,78.2)))*437.)*6.28;vec3 c=min(texture2D(t,u).rgb,6.);
+  for(int i=0;i<80;i++){a+=2.39996;vec2 p=u+vec2(cos(a),sin(a))*R/r;float e=D(p),s=coc(e);if(e>d)s=min(s,s0*2.);c+=mix(c/n,min(texture2D(t,p).rgb,6.),smoothstep(R-.5,R+.5,s));n++;R+=st/R;if(R>q)break;}
+  c/=n;vec2 v=u-.5;c*=1.-.6*dot(v,v);c*=.82;c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(.4545));gl_FragColor=vec4(c+(fract(sin(dot(u+fract(time),vec2(12.9,78.2)))*437.)-.5)*.025,1);}`}))
+
+// ── slides: eye, look, words (placed below), focus after the words, lens, picture shift, distance of the words
+const S=[[V(.6,1.15,-8.6),V(.1,1.85,0),V(),V(.3,2,0),30,.5,7.2],[V(2.9,2.95,3.3),V(.62,3.05,0),V(),V(.95,3.45,0),30,-.5,4.2],[V(3.4,.72,-4),V(.45,1.75,0),V(),V(.8,3.4,0),44,.46,4.2]]
+const path=new T.CatmullRomCurve3([S[0][0],V(6.4,2,-3),S[1][0],V(6.2,1.6,.2),S[2][0]]),at=(p,k)=>{const i=min(1,floor(p)),a=S[i][k],b=S[i+1][k],t=ss(0,1,p-i);return a.isVector3?a.clone().lerp(b,t):mix(a,b,t)}
+cam.rotation.order='YXZ';const off=V(),key={},ray=new T.Raycaster(),mouse=new T.Vector2(9,9),calm=matchMedia('(prefers-reduced-motion:reduce)').matches?.15:1;let p=0,yaw=0,pitch=0,zoom=1,idle=1,last=-9e9,drag=0,hover=0,dpr=min(devicePixelRatio,2),tip=document.getElementById('tip')
+const aim=(p,t,h)=>{const look=at(p,1).add(V(wob(t*.31,1)*.16,wob(t*.27,2)*.13,wob(t*.23,3)*.16).multiplyScalar(h))         // the eye wanders
+  cam.position.copy(path.getPoint(p/2)).add(V(wob(t*.21,4)*.3,wob(t*.17,5)*.16,wob(t*.19,6)*.3).multiplyScalar(h));if(cam.aspect<=1)cam.position.sub(look).multiplyScalar(1.45).add(look);cam.position.y=max(cam.position.y,.35);cam.lookAt(look)
+  cam.rotation.y+=yaw+wob(t*1.3,7)*.004*h;cam.rotation.x+=pitch+wob(t*1.5,8)*.004*h;cam.rotation.z=wob(t*.9,9)*.006*h}          // handheld
+const optics=(p,z)=>{const e=cam.projectionMatrix.elements,wide=cam.aspect>1;cam.fov=2*Math.atan(Math.tan(at(p,4)*PI/360)/z)*180/PI;cam.updateProjectionMatrix();e[8]=wide?-at(p,5)*(1-ss(1,2,z)):0;e[9]=wide?0:.2;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.updateMatrixWorld()}
+// stand the words where the layout wants them, for any screen shape
+const place=()=>{const y0=yaw,p0=pitch;yaw=pitch=0;words.forEach((g,i)=>{aim(i,0,0);optics(i,1);const wide=cam.aspect>1,d=S[i][6]*(wide?1:1.2),H=2*d*Math.tan(cam.fov*PI/360),W=H*cam.aspect,s=min(H*(wide?.6:.235)/g.H,W*(wide?.44:.84)/g.W),right=wide&&i==1
+  const v=V(right?.92-2*s*g.W/W:wide?-.9:-.84,wide?.1+s*g.H/H:.88,.5).unproject(cam).sub(cam.position),f=cam.getWorldDirection(V());g.position.copy(cam.position).addScaledVector(v,d/v.dot(f));g.quaternion.copy(cam.quaternion);g.scale.setScalar(s);g.updateMatrixWorld();S[i][2].copy(g.localToWorld(V(g.W/2,-g.H/2,.1)));g.rotateY(wide?right?-.16:.16:0)});yaw=y0;pitch=p0}
+const size=()=>{const w=innerWidth,h=innerHeight;R.setPixelRatio(dpr);R.setSize(w,h);rt.setSize(w*dpr,h*dpr);L.r.value.set(w*dpr,h*dpr);cam.aspect=w/h;place()},wake=()=>last=performance.now()
+addEventListener('resize',size);size();setTimeout(()=>tip.style.opacity=0,6000)
+addEventListener('pointerdown',e=>{drag=1;wake()});for(const n of['pointerup','pointercancel','blur'])addEventListener(n,()=>{drag=0;if(n=='blur')for(const k in key)key[k]=0});document.addEventListener('pointerleave',()=>{last=-9e9;hover=0})
+addEventListener('pointermove',e=>{wake();mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);hover=1;if(drag){yaw-=e.movementX*.003/zoom;pitch=min(1.2,max(-1.2,pitch-e.movementY*.003/zoom))}})
+addEventListener('wheel',e=>{if(e.shiftKey||e.ctrlKey){e.preventDefault();wake();zoom=min(7,max(.6,zoom*exp(-(e.deltaY+e.deltaX)*.0015)))}},{passive:false})
+for(const n of['keydown','keyup'])addEventListener(n,e=>{key[e.key.toLowerCase()]=+(n=='keydown');wake()})
+function draw(t,dt,now=performance.now()){step.value=min(.5,dt);time.value=t;dab();const g=k=>1-exp(-dt*k),auto=!drag&&now-last>3000;idle=mix(idle,+auto,g(1.5));p=mix(p,scrollY/innerHeight,g(3.2));p=min(2,max(0,p))
+  if(auto){off.multiplyScalar(1-g(1.2));yaw*=1-g(1.2);pitch*=1-g(1.2);zoom=mix(zoom,1,g(1.2))}
+  aim(p,t,mix(.25,1,idle)*calm)
+  off.add(V((key.d||0)-(key.a||0),(key.e||0)-(key.q||0),(key.s||0)-(key.w||0)).applyQuaternion(cam.quaternion).multiplyScalar(dt*3));cam.position.add(off);cam.position.y=max(cam.position.y,hill(cam.position.x,cam.position.z)+.3);optics(p,zoom)
+  words.forEach((g,i)=>{const on=Math.abs(p-i)<.4,k=g.k;k.value=calm<1?+on:min(1,max(0,k.value+(on?dt/2.6:-dt/1.1)));g.visible=k.value>0})                          // knit in, unravel out
+  // focus is depth along the lens: it pulls by itself, follows the pointer, and stays on the words for as long as the pointer is over them
+  const fwd=cam.getWorldDirection(V()),deep=v=>v.sub(cam.position).dot(fwd);let f=deep(at(p,2).lerp(at(p,3),ss(-.25,.25,sin(t*.42-1.2)))),text=0
+  if(hover){ray.setFromCamera(mouse,cam);const hit=ray.intersectObjects(cores,false).find(x=>x.object.parent.visible);text=hit?.object.word;if(text||!auto)f=hit?deep(hit.point):60}
+  L.f.value=1/mix(1/L.f.value,1/f,g(text?9:auto?2.5:7));L.k.value=1.15/Math.tan(cam.fov*PI/360)**1.3
+  R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(null);R.render(lens,flat)}
+let t0=0,clock=40,slow=0
+R.setAnimationLoop(n=>{const dt=min(.05,(n-t0)/1000);t0=n;slow=dt>.03?slow+1:0;if(slow>40&&dpr>.8){dpr*=.85;slow=0;size()}draw(clock+=dt,max(.001,dt),n)})
+</script></body></html>

@@ -1,0 +1,100 @@
+---
+name: yarn-flamingo-scene
+description: Build a short three.js scroll website with a sky that paints itself, knitted yarn characters and 3D knitted headings. Use for scroll slides, landing page templates, yarn text or scenes like the Yarn Flamingo.
+---
+
+# Yarn flamingo scene
+
+A website template in one HTML file of about 26,000 characters: three scroll slides, three camera angles, no model or image files. The finished page is `index.html` in the same folder as this skill. Copy it and change it; do not start from nothing.
+
+It loads two things from jsDelivr: three.js 0.180.0 and the Caprasimo font 5.3.1. Keep the versions pinned.
+
+## Order of the file
+
+| Section | What it holds |
+| --- | --- |
+| HTML | Three `<section><h2>` slides. The words are invisible on the page but stay there for search and screen readers. The 3D words are made from them |
+| helpers | `surf` turns any function f(u,v) into a mesh. `tube` runs a cord along a path. `wob` is smooth handheld noise |
+| material factory `M(options, H, K, B)` | `H` relief, `K` colour, `B` movement of the world point `w` |
+| knitting | `form`, `frame`, `stitch`, `knit` |
+| flamingo, yarn ball, clouds | Lists of numbers passed to `knit`, `cable` and `inst` |
+| headings | Canvas text turned into stitches |
+| grass, light, sky, lens, slides, input, loop | One block each |
+
+## Quick changes
+
+| Want | Change |
+| --- | --- |
+| Other words | The `<h2>` text. Each word gets its own line. Three lines fit best |
+| Letter colours | `0xfff3d6` (face) and `0x6a18a0` (edge) in the headings block |
+| Other font | The `@font-face` line and every `Caprasimo` in the script |
+| Camera angles | A row of `S`: eye, look, words (filled in by `place`), second focus point, lens in degrees, picture shift, distance of the words |
+| Way between angles | The extra points in `path`. Keep them outside the subject |
+| Sky colours | The `c=mix(...)` lines in the stroke vertex shader, from horizon to zenith |
+| Grass colour | `deep`, `mid` and `tip` in `tint` |
+| Sun | `SD`. Behind the subject gives glowing grass and bright yarn edges |
+
+To add a fourth slide, add a section, a row in `S`, and points in `path`, then change the limits that assume three slides: `min(2,max(0,p))`, `min(1,floor(p))` in `at`, and `p/2` in `aim`. `path` must reach slide n at n/(slides-1).
+
+## How each part is made
+
+### Knitting
+1. A `form` is a spine of points `[x, y, radius, sideRadius]`, smoothed with Catmull-Rom curves. Body, neck and beak are three forms.
+2. `knit(form, stitchesAround, colour)` walks along the spine. Each time it has moved 0.7 of a stitch width it lays a ring of V stitches.
+3. The number of stitches in a ring follows the radius and changes two at a time, as in real decreases. Stitches stay one size and no gaps open.
+4. One stitch is two fat curved tubes in a V. The yarn material adds three twisted plies as relief and colour.
+5. Under the stitches lies a plain core in a darker shade of the same colour. It hides gaps, and the pointer focus uses it as its target.
+6. Two thin bent hairs per stitch give the fuzz. They glow against the sun.
+
+### Feathers, legs, yarn ball
+- **Feather:** four nested loops of yarn merged into one mesh, placed in overlapping rows with `plumeAt`. Later rows sit higher.
+- **Leg:** `cable` twists three strands round a path. About one full twist per 0.13 units reads as rope; tighter looks ribbed.
+- **Ball:** one thread wound in 15 bands. Each band is tilted and slightly larger than the one before.
+
+### Knitted headings
+1. Draw the heading on a small canvas: a red outline first, then white letters. Red means "some knitting here", white means "letter face".
+2. For each stitch cell, measure the distance to the edge. A rounded curve of that distance gives height, so letters puff up from a raised border.
+3. Lay a V stitch in each cell, tilted to the slope of the height.
+4. `fly` animates in the shader. The uniform `knit` runs from 0 to 1; each stitch has its turn by line and by position, and spirals in from below. Finished letters ripple. Leaving the slide runs it backwards.
+5. `place` puts each block where the layout wants it for the current screen shape, by projecting screen positions into the scene. It runs on every resize.
+6. An unseen rectangle per line lets the pointer find the words. Focus stays on them for as long as the pointer is there.
+
+### The sky
+- A 4096 by 1024 canvas wraps round the scene and is never cleared.
+- 90 brushes paint on it for ever. Each has its own clock, and every lap picks a new place, angle, length and colour. Nothing is stored; it all comes from a hash of brush number and lap.
+- Each frame draws only the piece of stroke between the last moment and this one.
+- Angles follow a flowing field and circle the sun near it. Bristles come from stretched noise, and light on the paint comes from differences in brightness.
+- Before the first frame, 240 rounds of full strokes cover the canvas.
+- Each brush is drawn twice so strokes cross the seam. Choose the side from the stroke's centre, never from each corner, or strokes smear round the whole sky.
+
+### Grass
+140,000 blades of 10 triangles, denser near the middle. The wind is moving noise that bends the tips. Normals point mostly up, so the field shades softly. Blades shrink to nothing within about 1 to 2 units of the camera.
+
+### Light and lens
+- One warm sun with shadows, plus light taken from the painted sky itself.
+- One final pass does depth of field, filmic tone, vignette and grain.
+- Focus is depth along the lens, not straight-line distance. Straight-line distance leaves things near the edge of the picture soft.
+- The picture is shifted sideways through the projection matrix, which leaves room for words without turning the camera.
+
+### Camera
+- Scroll moves between slides with scroll snapping. Shift and scroll zooms.
+- Drag looks round, W A S D with Q and E flies, hover focuses.
+- After 3 seconds of rest, or when the pointer leaves, the camera returns to its own drift, wandering look and focus shifts.
+
+## Problems already solved
+
+| Seen | Cause and fix |
+| --- | --- |
+| A blank blink on slow computers | Resizing clears the picture. Lower the resolution before drawing, never after |
+| Black or white flashes | Broken pixels spread by the blur. Skip the relief when the pixel area is 0 and clamp the outgoing light |
+| A huge blade across the lens | Shrink blades close to the camera |
+| First frame points the wrong way | Set `cam.rotation.order='YXZ'` once, before use |
+| Long wound threads look like flat ribbon | Take the direction of a tube from points very close together: `.2/nu` |
+| Shader error at `#define` | Put a line break between added code and the three.js shader |
+| Purple grass looks red | The warm sun removes blue. Give the grass less red and more blue than looks right |
+
+## Checks before delivery
+
+- Render every slide on a wide and a phone screen, and a close-up of the face and the letters.
+- Compare a dozen frames in a row and look for sudden jumps.
+- The scene draws about 8 million triangles with shadows. If it is slow, lower the grass count first, then the stitches around each form.
