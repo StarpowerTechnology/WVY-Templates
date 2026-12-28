@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oddfruit motion template</title>
+<meta name="claude:search" content="A scroll-driven motion design website template for a made-up studio that grows fruit out of impossible materials. A real-time 3D orchard sits behind the page: a cloth banner blows on a line, and scrolling flies the camera to a malachite pear, a leopard-fur peach, a heat-tinted titanium apple and a fluted-glass lemon. Visitors can flick the fruit or roam freely. Painted sky, yarn clouds, stretchy variable type.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1a1440;--sky:#79bdf7;--tomato:#ff6242;--butter:#ffd84d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sky);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.row b,.logo{font-family:Anybody,Impact,sans-serif;font-weight:900;line-height:.92;margin:0}
+p{margin:0;max-width:36ch}
+a{color:inherit}
+button,.btn{font:600 16px/1 Figtree,system-ui,sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--ink);color:#fff;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button:active,.btn:active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#c{position:fixed;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity .9s}
+.on #c{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+
+<style>
+nav{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;gap:clamp(14px,3vw,34px);padding:14px clamp(16px,4vw,48px)}
+nav a{text-decoration:none;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav .logo{font-size:22px;font-variation-settings:"wdth" 120;margin-right:auto}
+@media(max-width:560px){nav .x{display:none}}
+</style>
+<nav>
+  <a class="logo" href="#top">Oddfruit</a>
+  <a class="x" href="#harvest">Harvest</a>
+  <a class="x" href="#visit">Visit</a>
+  <button class="roam-on" id="roamNav">Roam</button>
+</nav>
+
+<main>
+<style>
+.stop{height:190svh;position:relative}
+.pin{position:sticky;top:0;height:100svh;padding:88px clamp(16px,5vw,72px) clamp(28px,6vh,64px);display:flex;flex-direction:column;gap:18px;justify-content:center;align-items:flex-start;pointer-events:none}
+.pin>*{pointer-events:auto}
+.stop:nth-of-type(odd):not(.hero) .pin{align-items:flex-end}
+.stop:nth-of-type(odd):not(.hero) .txt{width:min(44vw,520px)}
+.txt{width:min(46vw,560px);display:grid;gap:18px;justify-items:start}
+.hero .pin{justify-content:flex-end}
+.hero .foot{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;width:100%}
+h1{position:absolute;top:24svh;left:0;right:0;text-align:center;font-size:clamp(56px,14vw,210px);font-variation-settings:"wdth" 118;transition:opacity .7s}
+.on h1{opacity:0}
+.hero p{font-size:clamp(19px,2vw,25px);line-height:1.3;font-weight:600;max-width:26ch}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.light{background:#fff;color:var(--ink)}
+.stop h2{font-size:clamp(50px,7.6vw,118px);font-variation-settings:"wdth" var(--w,100);letter-spacing:-.01em}
+.stop h2 span{display:block}
+dl{display:grid;grid-template-columns:auto auto;gap:4px 20px;margin:0}
+dt{font-weight:600}dd{margin:0}
+@media(max-width:760px){.stop:not(.hero) .pin{justify-content:flex-end}.pin .txt,.stop:nth-of-type(odd):not(.hero) .txt{width:100%;gap:12px}.stop h2{font-size:clamp(42px,13vw,84px)}dl{display:none}}
+</style>
+
+<section class="stop hero" id="top" data-stop="0"><div class="pin">
+  <h1>Oddfruit</h1>
+  <div class="foot"><p>We grow fruit out of things that don't grow.</p>
+  <div class="acts"><a class="btn" href="#pear">See the harvest</a><button class="light roam-on" id="roamHero">Roam the orchard</button></div></div>
+</div></section>
+
+<section class="stop" id="pear" data-stop="1"><div class="pin"><div class="txt">
+  <h2><span>Malachite</span><span>pear</span></h2>
+  <p>Copper and water, left alone in the dark until they band. We cut across the grain so every ring shows.</p>
+  <dl><dt>Weight</dt><dd>2.4 kg</dd><dt>Finish</dt><dd>Hand-waxed</dd></dl>
+</div></div></section>
+
+<section class="stop" id="peach" data-stop="2"><div class="pin"><div class="txt">
+  <h2><span>Leopard</span><span>peach</span></h2>
+  <p>Peaches were always a bit furry. This one committed. Brush it once a week, downward, and never in the wind.</p>
+  <dl><dt>Weight</dt><dd>310 g</dd><dt>Finish</dt><dd>Faux fur, 14 mm pile</dd></dl>
+</div></div></section>
+
+<section class="stop" id="apple" data-stop="3"><div class="pin"><div class="txt">
+  <h2><span>Titanium</span><span>apple</span></h2>
+  <p>No paint here. A torch grows a skin of oxide on the metal, and its thickness decides which colour you see.</p>
+  <dl><dt>Weight</dt><dd>1.1 kg</dd><dt>Finish</dt><dd>Flame-tinted</dd></dl>
+</div></div></section>
+
+<section class="stop" id="lemon" data-stop="4"><div class="pin"><div class="txt">
+  <h2><span>Fluted</span><span>lemon</span></h2>
+  <p>Twenty-six ribs of cast glass bend the sky behind it. Hang it near a window and it repaints itself all day.</p>
+  <dl><dt>Weight</dt><dd>890 g</dd><dt>Finish</dt><dd>Fire-polished</dd></dl>
+</div></div></section>
+
+<style>
+#harvest{background:var(--tomato);padding:clamp(64px,10vw,130px) clamp(16px,5vw,72px);position:relative}
+#harvest>p{font-size:clamp(20px,2.2vw,27px);line-height:1.3;font-weight:600;max-width:32ch;margin-bottom:clamp(28px,5vw,60px)}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:20px;padding:clamp(10px,1.4vw,20px) 0;text-decoration:none;border-top:3px solid var(--ink)}
+.row:last-of-type{border-bottom:3px solid var(--ink)}
+.row b{font-size:clamp(38px,9.4vw,148px);white-space:nowrap;font-variation-settings:"wdth" 50;transition:font-variation-settings .55s cubic-bezier(.2,1.5,.4,1)}
+.row:hover b,.row:focus-visible b{font-variation-settings:"wdth" 128}
+.row span{font-weight:600;text-align:right;flex:none}
+</style>
+<section id="harvest">
+  <p>Four in season. Pick one and the camera takes you back to it.</p>
+  <a class="row" href="#pear"><b>Pear</b><span>Malachite</span></a>
+  <a class="row" href="#peach"><b>Peach</b><span>Leopard fur</span></a>
+  <a class="row" href="#apple"><b>Apple</b><span>Titanium</span></a>
+  <a class="row" href="#lemon"><b>Lemon</b><span>Fluted glass</span></a>
+</section>
+
+<style>
+#visit{height:130svh}
+#visit .pin{justify-content:flex-end;align-items:stretch}
+.end{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));gap:24px 40px;align-items:end;background:var(--butter);margin:0 calc(-1*clamp(16px,5vw,72px)) calc(-1*clamp(28px,6vh,64px));padding:clamp(24px,4vw,48px) clamp(16px,5vw,72px)}
+#visit h2{font-size:clamp(40px,5.6vw,84px);--w:110}
+.end strong{display:block}
+.note{grid-column:1/-1;font-size:14px;max-width:none}
+@media(max-width:760px){.end{grid-template-columns:1fr 1fr}.end h2{grid-column:1/-1}}
+@media(max-width:520px){.end{grid-template-columns:minmax(0,1fr);gap:14px}}
+</style>
+<section class="stop" id="visit" data-stop="5"><div class="pin">
+  <footer class="end">
+    <h2>Come and pick one</h2>
+    <p><strong>Orchard hours</strong>Thursday to Sunday, 10 to 6</p>
+    <p><strong>Write to us</strong>hello@oddfruit.example</p>
+    <p class="note">Oddfruit is a sample studio. Swap in your own words, objects and colours.</p>
+  </footer>
+</div></section>
+</main>
+
+<style>
+#hud{display:none;position:fixed;z-index:6;left:0;right:0;bottom:0;padding:20px clamp(16px,4vw,48px);align-items:center;justify-content:space-between;gap:20px}
+#hud p{background:#fff;padding:12px 18px;border-radius:16px;font-size:15px;font-weight:600;max-width:60ch}
+.roam{overflow:hidden}.roam #hud{display:flex}
+.roam main,.roam nav{visibility:hidden}
+.roam #c{z-index:4;touch-action:none}
+.touch-hint{display:none}
+@media(hover:none){.mouse-hint{display:none}.touch-hint{display:inline}}
+</style>
+<div id="hud"><p><span class="mouse-hint">Move to look, W A S D to fly, scroll to zoom, Shift and scroll for aperture. Let go and it wanders by itself.</span><span class="touch-hint">Drag to look, tap a fruit to flick it. Let go and it wanders by itself.</span></p><button id="roamOff">Back to site</button></div>
+
+<script type="module">
+/* ---------- EDIT ME: sky colours per stop [top, middle, bottom, accent stroke] ---------- */
+const SKIES=[
+ ['#2f86ea','#86c9ff','#ffd9c9','#ffffff'],
+ ['#ff7f73','#ffaf97','#ffe0b0','#ff9fc4'],
+ ['#35bdb4','#8ce3cf','#f4f3b4','#d5fff2'],
+ ['#ffb21f','#ffd451','#fff0ae','#ff9550'],
+ ['#ff7dba','#ffb0d4','#ffe3c4','#c9a4ff'],
+ ['#3f8df0','#9ad2ff','#ffc9d6','#ffffff']];
+const TITLE='Oddfruit', CLOTH_BG='#ffd84d', CLOTH_INK='#e8351c';
+
+const root=document.documentElement,$=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),mix=(a,b,t)=>a+(b-a)*t,ss=t=>t*t*(3-2*t);
+$$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();
+  const el=$(a.getAttribute('href')),y=el.getBoundingClientRect().top+scrollY,h=el.offsetHeight-innerHeight;
+  scrollTo({top:y+(el.dataset.stop&&+el.dataset.stop>0?h/2:0),behavior:calm?'auto':'smooth'})}));
+
+(async()=>{
+const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js');
+await Promise.race([document.fonts.load('900 200px Anybody',TITLE),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+const canvas=$('#c'),R=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;R.outputColorSpace=T.LinearSRGBColorSpace;
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,200),time={value:0};
+
+const NOISE=`
+float h1(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+vec3 h3(vec3 p){return vec3(h1(p),h1(p+31.7),h1(p+67.3));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(h1(i),h1(i+vec3(1,0,0)),f.x),mix(h1(i+vec3(0,1,0)),h1(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(h1(i+vec3(0,0,1)),h1(i+vec3(1,0,1)),f.x),mix(h1(i+vec3(0,1,1)),h1(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fbm(vec3 p){return ns(p)*.5+ns(p*2.03)*.27+ns(p*4.1)*.14+ns(p*8.3)*.09;}
+vec2 wor(vec3 p){vec3 i=floor(p),f=fract(p);vec2 d=vec2(9);for(int x=-1;x<2;x++)for(int y=-1;y<2;y++)for(int z=-1;z<2;z++){
+ vec3 g=vec3(x,y,z);float e=length(g+h3(i+g)-f);if(e<d.x)d=vec2(e,d.x);else if(e<d.y)d.y=e;}return d;}`;
+
+/* ---------- painted sky, brushed into a wraparound texture ---------- */
+const lin=h=>{const c=new T.Color(h);return c};
+const pal=SKIES.map(s=>s.map(lin)),cur=pal[0].map(c=>c.clone());
+const quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2)),qs=new T.Scene();quad.frustumCulled=false;qs.add(quad);
+const FSV='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const small=Math.min(innerWidth,innerHeight)<600;
+const skyRT=new T.WebGLRenderTarget(small?1024:2048,small?512:1024,{depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter});
+skyRT.texture.wrapS=T.RepeatWrapping;
+const skyMat=new T.ShaderMaterial({uniforms:{t:time,c:{value:cur}},vertexShader:FSV,depthTest:false,fragmentShader:NOISE+`
+varying vec2 vUv;uniform float t;uniform vec3 c[4];
+vec3 grad(vec2 p){float y=p.y+(fbm(vec3(cos(p.x*6.2832)*2.,sin(p.x*6.2832)*2.,p.y*5.+t*.02))-.5)*.34;
+ vec3 k=mix(c[2],c[1],smoothstep(.3,.5,y));return mix(k,c[0],smoothstep(.5,.78,y));}
+void main(){vec3 col=grad(vUv);float hi=0.;
+ for(int L=0;L<4;L++){float fl=float(L);vec2 n=vec2(14.,9.)*pow(1.55,fl);n=floor(n);
+  vec2 g=vUv*n,ci=floor(g);
+  for(int x=-1;x<2;x++)for(int y=-1;y<2;y++){
+   vec2 id=ci+vec2(x,y);vec2 w=vec2(mod(id.x,n.x),id.y);vec3 r=h3(vec3(w,fl*7.+1.));
+   float ph=t*(.045+.03*r.z)+r.x*9.,cy=floor(ph),life=fract(ph);vec3 q=h3(vec3(w,fl*7.+cy*3.+2.));
+   vec2 ctr=(id+.5+(q.xy-.5)*.9);vec2 cu=ctr/n;
+   float a=(ns(vec3(cos(cu.x*6.2832)*1.6,sin(cu.x*6.2832)*1.6,cu.y*4.+t*.015))-.5)*3.6+(q.z-.5)*.5;
+   vec2 d=g-ctr;d.x*=1.15;d=mat2(cos(a),-sin(a),sin(a),cos(a))*d;
+   d.y+=.18*d.x*d.x*(q.x-.5)*4.;
+   float grow=smoothstep(0.,.22,life),fade=1.-smoothstep(.75,1.,life);
+   float along=d.x/.95,head=-1.+2.*grow;
+   float br=ns(vec3(d.y*34.,d.x*1.6,q.x*50.));
+   float m=smoothstep(.3,.2,abs(d.y)+(br-.5)*.13+abs(along)*.05)*smoothstep(1.,.75,abs(along)+(br-.5)*.5)*smoothstep(head+.05,head-.1,along-br*.12);
+   m*=fade*step(.18,q.y);
+   vec3 k=grad(cu+vec2(0.,(q.z-.5)*.12));
+   k=mix(k,c[3],step(.86,q.z)*.6*smoothstep(.35,.55,cu.y));
+   k*=.86+.28*q.x+.12*(br-.5);
+   col=mix(col,k,m*.92);
+  }}
+ gl_FragColor=vec4(pow(col,vec3(1./2.2)),1.);}`});
+const SKYF=`uniform sampler2D sky;vec3 skyAt(vec3 d,float b){d=normalize(d);vec2 u=vec2(atan(d.x,d.z)/6.28318,asin(clamp(d.y,-1.,1.))/3.14159+.5);
+ vec2 dx=vec2(fract(u.x),u.y);vec3 s=textureLod(sky,dx,b).rgb;return pow(s,vec3(2.2));}`;
+const dome=new T.Mesh(new T.SphereGeometry(90,48,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{sky:{value:skyRT.texture}},
+ vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:SKYF+'varying vec3 d;void main(){gl_FragColor=vec4(skyAt(d,0.),1.);}'}));
+dome.frustumCulled=false;scene.add(dome);
+
+/* ---------- studio light ---------- */
+{const e=new T.Scene();e.add(new T.Mesh(new T.SphereGeometry(20,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:'varying vec3 p;void main(){vec3 c=mix(vec3(.5,.3,.3),vec3(.5,.68,.95),smoothstep(-.6,.6,p.y));gl_FragColor=vec4(c*.8,1.);}'})));
+ const box=(x,y,z,w,h,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(i,i*.96,i*.9),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
+ box(-8,7,8,7,7,7);box(10,2,5,2,11,5);box(0,12,-4,10,4,4);box(-10,-1,-6,2,9,4);box(3,-9,6,8,2,1.5);
+ scene.environment=new T.PMREMGenerator(R).fromScene(e,.02).texture}
+const sun=new T.DirectionalLight('#fff0d8',2.4);sun.position.set(-5,8,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-8,right:8,top:7,bottom:-7,near:1,far:30});sun.shadow.bias=-.0008;sun.shadow.normalBias=.03;sun.shadow.radius=5;scene.add(sun);
+
+/* physical material with a painted-in-code surface: body sets col, rough, metal, hgt from object position p */
+const surf=(opts,body)=>{const m=new T.MeshPhysicalMaterial(opts);m.onBeforeCompile=s=>{s.uniforms.t=time;
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 oP;varying vec2 oU;').replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;oU=uv;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 oP;varying vec2 oU;uniform float t;'+NOISE)
+ .replace('#include <color_fragment>','vec3 p=oP,col=diffuseColor.rgb;float rough=roughness,metal=metalness,hgt=0.;'+body+'diffuseColor.rgb=col;')
+ .replace('#include <roughnessmap_fragment>','float roughnessFactor=rough;').replace('#include <metalnessmap_fragment>','float metalnessFactor=metal;')
+ .replace('#include <normal_fragment_maps>',`vec3 vx=dFdx(-vViewPosition),vy=dFdy(-vViewPosition);vec3 r1=cross(vy,normal),r2=cross(normal,vx);float de=dot(vx,r1);
+  vec3 gr=sign(de)*(dFdx(hgt)*r1+dFdy(hgt)*r2);normal=normalize(abs(de)*normal-gr);`)};
+ m.customProgramCacheKey=()=>body;return m};
+
+/* ---------- fruit ---------- */
+const lathe=(pts,seg=96)=>new T.LatheGeometry(new T.SplineCurve(pts.map(p=>new T.Vector2(Math.max(p[0],.0001),p[1]))).getPoints(90).map(p=>(p.x=Math.max(p.x,.0001),p)),seg);
+const warp=(g,f)=>{const a=g.attributes.position,v=V();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i);f(v);a.setXYZ(i,v.x,v.y,v.z)}
+ g.computeVertexNormals();return g};
+const seam=g=>{const n=g.attributes.normal,p=g.parameters,rows=p.points?p.points.length:p.heightSegments+1,seg=p.segments||p.widthSegments,st=p.points?1:seg+1;
+ for(let j=0;j<rows;j++){const a=p.points?j:j*st,b=p.points?seg*rows+j:j*st+seg;const x=V().fromBufferAttribute(n,a).add(V().fromBufferAttribute(n,b)).normalize();n.setXYZ(a,x.x,x.y,x.z);n.setXYZ(b,x.x,x.y,x.z)}return g};
+const pearG=seam(warp(lathe([[0,-1.02],[.3,-1.08],[.72,-.86],[.92,-.42],[.8,.05],[.52,.45],[.4,.82],[.3,1.06],[.12,1.12],[0,1.08]]),v=>{v.x+=.1*Math.max(0,v.y)**2;v.z*=.97}));
+const appleG=seam(warp(lathe([[0,-.62],[.2,-.76],[.52,-.8],[.86,-.42],[1,.1],[.88,.56],[.55,.78],[.24,.7],[.08,.52],[0,.44]]),v=>{const a=Math.atan2(v.z,v.x),k=1+.035*Math.cos(a*5)*(1-v.y);v.x*=k;v.z*=k}));
+const lemonG=seam(warp(lathe([[0,-1.2],[.13,-1.17],[.24,-1],[.6,-.72],[.84,-.2],[.84,.22],[.6,.72],[.26,.98],[.15,1.08],[0,1.1]],156),()=>{}));
+const peachG=seam(warp(new T.SphereGeometry(.92,72,56),v=>{const a=Math.atan2(v.x,v.z),c=Math.exp(-((a/.16)**2)),r=Math.hypot(v.x,v.z);const k=1-.1*c;v.x*=k;v.z*=k;v.y*=.94;v.y-=.2*Math.exp(-((r/.24)**2))*(v.y>0?1:0)}));
+
+const pearM=surf({clearcoat:1,clearcoatRoughness:.06,roughness:.32,envMapIntensity:.95},`
+ vec3 q=p*1.15+vec3(fbm(p*2.),fbm(p*2.+9.),fbm(p*2.+21.))*.55;vec2 w=wor(q*1.25);
+ float d=w.x+fbm(p*3.)*.12;float b=sin(d*46.)*.5+.5,b2=sin(d*117.+2.)*.5+.5,z=sin(d*13.+1.)*.5+.5;
+ col=mix(vec3(.004,.1,.06),vec3(.03,.42,.24),b);col=mix(col,vec3(.24,.8,.52),smoothstep(.5,1.,z)*b*.75);col*=.72+.4*b2;
+ col=mix(col,vec3(.002,.045,.03),smoothstep(.06,.0,w.y-w.x)*.85);rough=.2+.2*b;`);
+const appleM=surf({metalness:1,roughness:.2,envMapIntensity:1.35,clearcoat:.35,clearcoatRoughness:.1},`
+ float h=clamp(p.y*.5+.5+(fbm(p*1.7)-.5)*.95,0.,1.);
+ vec3 a=vec3(.86,.62,.24),e=vec3(.86,.2,.28),f=vec3(.38,.12,.72),g=vec3(.06,.26,.95),i=vec3(.16,.8,.92),j=vec3(.95,.84,.5);
+ col=mix(a,e,smoothstep(.12,.32,h));col=mix(col,f,smoothstep(.32,.46,h));col=mix(col,g,smoothstep(.46,.58,h));col=mix(col,i,smoothstep(.6,.76,h));col=mix(col,j,smoothstep(.78,.96,h));
+ float br=ns(vec3(p.y*70.,atan(p.z,p.x)*2.,1.));hgt=br*.0012;rough=.16+br*.12;`);
+
+/* fur: stacked shells */
+const SH=small?22:34,furG=new T.InstancedBufferGeometry();furG.index=peachG.index;furG.attributes={...peachG.attributes};furG.instanceCount=SH;
+furG.setAttribute('sh',new T.InstancedBufferAttribute(new Float32Array(Array.from({length:SH},(_,i)=>i/(SH-1))),1));
+const gust={value:V(0,0,0)};
+const furM=new T.ShaderMaterial({uniforms:{t:time,gust},vertexShader:NOISE+`attribute float sh;uniform float t;uniform vec3 gust;varying vec3 b,n,wn,vd;varying float s;
+ void main(){b=position;s=sh;vec3 q=normal*sh*.17;vec3 fl=vec3(ns(position*3.+t*.5),ns(position*3.+7.),ns(position*3.+13.+t*.4))-.5;
+ vec3 pp=position+q+(vec3(0.,-.075,0.)+fl*.11+gust*.12)*sh*sh;n=normal;vec4 w=modelMatrix*vec4(pp,1.);wn=normalize(mat3(modelMatrix)*normal);vd=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}`,
+ fragmentShader:NOISE+`varying vec3 b,n,wn,vd;varying float s;
+ void main(){vec3 g=b*62.;vec3 i=floor(g);float hh=h1(i);vec3 o=fract(g)-.5;o-=n*dot(o,n);float r=length(o);
+ if(s>.02&&(hh<s*.92||r>.62*(1.-s*.8)))discard;
+ vec3 q=b*3.5+ns(b*5.)*.35;vec2 w=wor(q);float ring=smoothstep(.5,.44,w.x)*smoothstep(.2,.28,w.x+(ns(b*13.)-.5)*.32),dotc=smoothstep(.3,.22,w.x);
+ vec3 c=mix(vec3(1.,.42,.16),vec3(1.,.66,.3),smoothstep(-.7,.7,b.y+fbm(b*2.)-.5));c=mix(c,vec3(.95,.16,.16),smoothstep(.1,.9,b.x*.6+b.y*.5)*.55);
+ c=mix(c,vec3(.75,.22,.05),dotc*.7);c=mix(c,vec3(.05,.015,.02),ring*.95);
+ vec3 L=normalize(vec3(-5.,8.,10.));float d=dot(normalize(wn),L)*.5+.5;float rim=pow(1.-max(dot(normalize(wn),vd),0.),2.5);
+ c*=(.28+.95*s)*(.22+1.15*d*d)*(.8+.4*hh);c+=vec3(1.,.72,.5)*rim*s*.42;gl_FragColor=vec4(c,1.);}`});
+
+/* fluted glass: bends the painted sky */
+const glassM=new T.ShaderMaterial({uniforms:{sky:{value:skyRT.texture},t:time},vertexShader:`varying vec3 o,n,w;void main(){o=position;n=normalize(normalMatrix*normal);n=normalize(mat3(modelMatrix)*normal);vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}`,
+ fragmentShader:SKYF+`varying vec3 o,n,w;
+ void main(){vec3 N=normalize(n),I=normalize(w-cameraPosition);float a=atan(o.z,o.x)*26.;float fade=smoothstep(1.12,.75,abs(o.y));
+ vec3 up=vec3(0.,1.,0.),tn=normalize(cross(up,N)+1e-4);vec3 F=normalize(N+tn*sin(a)*.62*fade);
+ float th=1.-abs(dot(N,I));vec3 r;for(int k=0;k<3;k++){vec3 e=refract(I,F,1./(1.4+.05*float(k)));e=normalize(mix(e,refract(e,-reflect(F,I),1.25)+e,.35));r[k]=skyAt(e,1.)[k];}
+ vec3 tint=mix(vec3(1.,.93,.3),vec3(1.,.66,.0),clamp(th*1.15+.12*sin(a)*fade,0.,1.));r=mix(r,vec3(dot(r,vec3(.3,.6,.1)))*1.15,.7);vec3 c=r*tint*1.12;
+ c*=mix(1.,.55,smoothstep(.5,.95,th));float rib=pow(.5+.5*sin(a+1.2),6.)*fade;c+=vec3(1.,.95,.75)*rib*.2;
+ float fr=.04+.96*pow(1.-max(dot(F,-I),0.),4.);c=mix(c,skyAt(reflect(I,F),2.)*1.25,fr*.75);
+ vec3 H=normalize(normalize(vec3(-5.,8.,10.))-I);c+=pow(max(dot(F,H),0.),130.)*4.+pow(max(dot(N,H),0.),500.)*5.;
+ vec3 H2=normalize(normalize(vec3(9.,2.,5.))-I);c+=pow(max(dot(F,H2),0.),60.)*.8;
+ gl_FragColor=vec4(c,1.);}`});
+
+/* stem, cord, leaves */
+const barkM=surf({roughness:.85},`float r=fbm(vec3(p.x*22.,p.y*5.,p.z*22.));col=mix(vec3(.09,.04,.03),vec3(.42,.25,.15),r);hgt=r*.03;`);
+const cordM=surf({roughness:.9,sheen:1,sheenRoughness:.4},`float tw=sin(oU.x*80.+oU.y*12.566);col=mix(vec3(.55,.05,.04),vec3(1.,.28,.18),tw*.5+.5);hgt=tw*.006;`);
+const leafM=surf({roughness:.55,side:2,sheen:1,sheenColor:new T.Color('#c8ff9a'),sheenRoughness:.4},`
+ float x=abs(p.x),v=abs(fract((p.y*7.-x*9.))-.5);float vein=smoothstep(.09,.0,v)*smoothstep(.0,.05,x)+smoothstep(.022,.0,x);float cw=sin(p.y*150.+p.x*40.);
+ col=mix(vec3(.03,.26,.08),vec3(.22,.6,.12),fbm(p*5.));col=mix(col,vec3(.6,.85,.35),clamp(vein,0.,1.)*.7);hgt=vein*.012+cw*.0012;`);
+const leafG=(()=>{const g=new T.PlaneGeometry(1,1,16,28);return warp(g,v=>{const k=v.y+.5,w=Math.sin(Math.PI*Math.pow(k,.8))*.42;v.x*=w*(1+.05*Math.sin(k*40));v.y=k;v.z=-k*k*.35+Math.abs(v.x)*.7+.03*Math.sin(k*14)*Math.sign(v.x)})})();
+const HANG=8,cordG=new T.CylinderGeometry(.032,.032,HANG,8,1),fruits=[];
+const fruit=(geo,mat,x,y,z,top,s,tilt=0)=>{const pivot=new T.Group(),body=new T.Group();pivot.position.set(x,y+HANG,z);body.position.y=-HANG;pivot.add(body);scene.add(pivot);
+ const m=new T.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;body.add(m);body.scale.setScalar(s);
+ const curve=new T.CatmullRomCurve3([V(0,top-.12,0),V(.02,top+.12,0),V(.09,top+.34,.02),V(0,top+.55,0)]);const st=new T.Mesh(new T.TubeGeometry(curve,16,.05,9),barkM);st.castShadow=true;body.add(st);
+ const cord=new T.Mesh(cordG,cordM);cord.position.y=-HANG/2+(top+.5)*s;pivot.add(cord);
+ [[.5,-1.1,.85],[2.9,-.85,.62]].forEach(([a,b,k])=>{const l=new T.Mesh(leafG,leafM);l.position.set(.06,top+.26,0);l.rotation.set(0,a,b,'YXZ');l.scale.setScalar(k);l.castShadow=l.receiveShadow=true;body.add(l)});
+ const f={pivot,body,mesh:m,ax:0,az:0,vx:0,vz:0,sp:0,vs:0,pos:V(x,y,z),seed:fruits.length*2.1,tilt};fruits.push(f);return f};
+fruit(pearG,pearM,-3.5,-1.55,2.2,1.08,.92);
+const pe=fruit(peachG,surf({roughness:1},'col=vec3(.5,.16,.05);'),-1.05,-2.15,3.7,.74,.8);{const fm=new T.Mesh(furG,furM);fm.frustumCulled=false;pe.body.add(fm)}
+fruit(appleG,appleM,1.45,-1.95,2.4,.46,.86);
+fruit(lemonG,glassM,3.75,-1.25,3.3,1.06,.82);
+
+/* ---------- cloth banner: a small Verlet simulation ---------- */
+const CW=9.6,CH=4.6,NX=small?37:49,NY=small?19:25,cg=new T.PlaneGeometry(CW,CH,NX-1,NY-1),cp=cg.attributes.position;
+const P=new Float32Array(cp.array),O=new Float32Array(P),PIN=new Uint8Array(NX*NY),LY=1.35;
+for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=(j*NX+i)*3;P[k]*=.965;P[k+1]+=LY;P[k+2]=.12*Math.sin(i*.55)*(j/NY)}
+O.set(P);const pinY=i=>-.32*Math.sin(Math.PI*i/(NX-1));
+for(let i=0;i<NX;i++)if(i%6===0||i===NX-1){PIN[i]=1;P[i*3+1]=O[i*3+1]=LY+CH/2+pinY(i);P[i*3+2]=O[i*3+2]=0}
+const links=[];{const dx=CW/(NX-1),dy=CH/(NY-1),dd=Math.hypot(dx,dy);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const a=j*NX+i;
+ if(i<NX-1)links.push([a,a+1,dx]);if(j<NY-1)links.push([a,a+NX,dy]);if(i<NX-1&&j<NY-1){links.push([a,a+NX+1,dd]);links.push([a+1,a+NX,dd])}if(i<NX-2)links.push([a,a+2,dx*2])}}
+const LA=new Uint16Array(links.map(l=>l[0]*3)),LB=new Uint16Array(links.map(l=>l[1]*3)),LD=new Float32Array(links.map(l=>l[2]));
+const push={x:0,y:0,f:0,vx:0,vy:0};let wind=0;
+const simCloth=t=>{const g=.0042;for(let a=0;a<NX*NY;a++){if(PIN[a])continue;const k=a*3,x=P[k],y=P[k+1],z=P[k+2];
+  const n=Math.sin(x*.9-t*2.1+y*.5)*.6+Math.sin(x*2.1+y*1.3-t*3.3)*.4+.25;let fz=n*(.0011+wind*.006),fx=.0003+wind*.0016,fy=0;
+  if(push.f>.001){const ex=x-push.x,ey=y-push.y,w=Math.exp(-(ex*ex+ey*ey)*1.3)*push.f;fz-=w*.03;fx+=w*push.vx;fy+=w*push.vy}
+  P[k]=x+(x-O[k])*.985+fx;P[k+1]=y+(y-O[k+1])*.985-g+fy;P[k+2]=z+(z-O[k+2])*.985+fz-z*.0009;O[k]=x;O[k+1]=y;O[k+2]=z}
+ for(let it=0;it<7;it++)for(let q=0;q<LA.length;q++){const a=LA[q],b=LB[q],x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],l=Math.sqrt(x*x+y*y+z*z)||1e-6;
+  const pa=PIN[a/3],pb=PIN[b/3];if(pa&&pb)continue;const f=(l-LD[q])/l,wa=pa?0:pb?1:.5,wb=pb?0:pa?1:.5;
+  P[a]+=x*f*wa;P[a+1]+=y*f*wa;P[a+2]+=z*f*wa;P[b]-=x*f*wb;P[b+1]-=y*f*wb;P[b+2]-=z*f*wb}
+ push.f*=.86};
+for(let i=0;i<140;i++)simCloth(i/60);
+const tc=document.createElement('canvas');tc.width=2048;tc.height=Math.round(2048*CH/CW);{const x=tc.getContext('2d');x.fillStyle=CLOTH_BG;x.fillRect(0,0,tc.width,tc.height);
+ x.fillStyle=CLOTH_INK;x.textAlign='center';x.textBaseline='middle';
+ const fs=(s)=>{x.font=`900 expanded ${s}px Anybody, Impact, sans-serif`};fs(400);const s=400*1840/x.measureText(TITLE).width;fs(Math.min(s,620));x.fillText(TITLE,tc.width/2,tc.height*.41);
+ const st=tc.width/24;for(let i=0;i<24;i++){x.beginPath();x.arc(st*(i+.5),tc.height,st*.42,0,7);x.fill()}}
+const ct=new T.CanvasTexture(tc);ct.colorSpace=T.SRGBColorSpace;ct.anisotropy=8;
+const clothM=surf({map:ct,side:2,roughness:.82,sheen:.6,sheenRoughness:.5,sheenColor:new T.Color('#fff2c0'),envMapIntensity:.8},`
+ vec2 q=oU*vec2(520.,250.);float wv=sin(q.x*3.1416)*sin(q.y*3.1416);float aa=1.-smoothstep(.2,.9,max(fwidth(q.x),fwidth(q.y)));col*=1.-.09*aa*(wv*.5+.5);hgt=wv*.0025*aa;`);
+const cloth=new T.Mesh(cg,clothM);cloth.castShadow=cloth.receiveShadow=true;cloth.frustumCulled=false;scene.add(cloth);
+const line=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(-26,8,-3),V(-CW/2-.1,LY+CH/2+.12,0),V(0,LY+CH/2-.25,0),V(CW/2+.1,LY+CH/2+.12,0),V(26,8,-3)]),160,.035,8),cordM);scene.add(line);
+const pegM=surf({roughness:.6},'col=mix(vec3(.75,.5,.28),vec3(.95,.74,.48),ns(vec3(p.x*30.,p.y*4.,p.z*30.)));');
+for(let i=0;i<NX;i++)if(PIN[i]){const m=new T.Mesh(new T.BoxGeometry(.075,.34,.13),pegM);m.position.set(P[i*3],LY+CH/2+pinY(i)-.03,0);m.castShadow=true;scene.add(m)}
+
+/* ---------- yarn clouds ---------- */
+const yarnG=(()=>{const pts=[],B=small?7:9,L=small?9:11;for(let b=0;b<B;b++){const q=new T.Quaternion().setFromAxisAngle(V(Math.sin(b*2.4),Math.cos(b*3.7),Math.sin(b*1.3+1)).normalize(),b*1.9);
+  for(let i=0;i<L*14;i++){const a=i/14*6.283,h=mix(-.62,.62,i/(L*14)),r=Math.sqrt(1-h*h);pts.push(V(Math.cos(a)*r,h,Math.sin(a)*r).applyQuaternion(q).multiplyScalar(.97+b*.007))}}
+ return new T.TubeGeometry(new T.CatmullRomCurve3(pts),pts.length*2,.052,5)})();
+const yarnM=surf({roughness:.95,sheen:1,sheenRoughness:.5,sheenColor:new T.Color('#ffffff'),envMapIntensity:.9},`float tw=sin(oU.x*9000.+oU.y*12.566);col=mix(vec3(.82,.8,.86),vec3(1.),smoothstep(-.6,.7,p.y))*(.9+.1*tw);`);
+const puffs=[],CL=[[-9,3.5,-9,1.7],[8.5,4.6,-11,2],[1,-5.2,-9,1.9],[-11,-3,-3,1.3],[11,-2.5,-4,1.5],[-4.5,-4.6,9.5,.8],[5.5,3.6,9,.75],[-13,2,9,1.6],[13,3,8,1.7],[3,11,20,2],[-7,-4,18,1.7],[9,-5,17,1.6]];
+CL.forEach(([x,y,z,s],c)=>{const n=5+c%2;for(let i=0;i<n;i++){const u=(i/(n-1)-.5)*2;puffs.push({x:x+u*s*1.7,y:y+(1-u*u)*s*.62+Math.sin(i*5+c)*.14*s,z:z+Math.sin(i*2.7+c)*s*.4,r:s*(.62+.5*(1-u*u)),s:i*1.7+c,c,hx:0,hy:0,hz:0})}});
+const yarn=new T.InstancedMesh(yarnG,yarnM,puffs.length),core=new T.InstancedMesh(new T.SphereGeometry(.98,20,14),new T.MeshStandardMaterial({color:'#e4dff0',roughness:1}),puffs.length);yarn.frustumCulled=core.frustumCulled=false;scene.add(core,yarn);
+const M4=new T.Matrix4(),QQ=new T.Quaternion(),EU=new T.Euler(),VV=V(),SC=V();
+
+/* ---------- lens: depth of field, vignette, grain ---------- */
+const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});rt.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
+const lens=new T.ShaderMaterial({depthTest:false,vertexShader:FSV,uniforms:{a:{value:rt.texture},d:{value:rt.depthTexture},px:{value:new T.Vector2()},foc:{value:11},ap:{value:1},mx:{value:14},t:time},
+ fragmentShader:`varying vec2 vUv;uniform sampler2D a,d;uniform vec2 px;uniform float foc,ap,mx,t;
+ float z(vec2 u){float k=texture2D(d,u).r*2.-1.;return .2*200./(200.1-k*199.9)*.5*2./1.;}
+ float coc(float q){return clamp((q-foc)/q*ap*mx*1.6,-mx,mx);}
+ void main(){float c0=z(vUv),r0=coc(c0);vec3 s=texture2D(a,vUv).rgb;s=min(s,vec3(6.));float w=1.;float ang=fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)*6.283;
+ for(int i=1;i<44;i++){float r=sqrt(float(i)/44.)*mx;float an=float(i)*2.39996+ang*.25;vec2 u=vUv+vec2(cos(an),sin(an))*r*px;float q=z(u),c=coc(q);
+  float e=abs(c);if(q>c0)e=min(e,abs(r0)*1.5);float m=smoothstep(r-1.2,r+1.2,e);vec3 k=min(texture2D(a,u).rgb,vec3(6.));m*=1.+dot(k,vec3(.12));s+=k*m;w+=m;}
+ s/=w;vec3 hi=max(s-.72,0.);s=min(s,vec3(.72))+(1.-exp(-hi/.28))*.28;
+ vec2 v=vUv-.5;s*=1.-dot(v,v)*.28;s=mix(s*12.92,1.055*pow(max(s,vec3(1e-4)),vec3(1./2.4))-.055,step(vec3(.0031308),s));
+ s+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(41.3,289.1)))*45758.5)-.5)*.018;gl_FragColor=vec4(s,1.);}`});
+
+/* ---------- camera ---------- */
+let W=1,H=1,asp=1,dpr=Math.min(devicePixelRatio||1,1.5);
+const size=()=>{W=innerWidth;H=innerHeight;asp=W/H;R.setPixelRatio(dpr);R.setSize(W,H,false);const w=Math.floor(W*dpr),h=Math.floor(H*dpr);rt.setSize(w,h);lens.uniforms.px.value.set(1/w,1/h);lens.uniforms.mx.value=h/900*15;cam.aspect=asp};
+size();addEventListener('resize',size);
+const far=()=>Math.max(1,1.02/asp),wide=()=>Math.max(12.6,18.2/asp);
+const F=i=>fruits[i].pos;
+/* EDIT ME: one shot per stop: camera position, look-at, frame shift, aperture */
+const shot=i=>{const n=asp<1,k=(f,d,sx)=>({p:F(f).clone().add(d.multiplyScalar(far())),l:F(f).clone().add(V(0,.12,0)),sx:n?0:sx,sy:n?.2:0,ap:1});
+ return[{p:V(0,.35,Math.max(n?0:16.2,wide())),l:V(0,n?-.2:.15,0),sx:0,sy:n?0:.1,ap:.6},k(0,V(-1.6,.5,4.3),.21),k(1,V(1.9,.3,4),-.22),k(2,V(.4,1.5,4.3),.21),k(3,V(1.5,-.7,4.2),-.22),{p:V(-3.2,-1.5,wide()*.86),l:V(0,asp<1?-.9:-.6,0),sx:0,sy:.06,ap:.8}][i]};
+const stops=$$('[data-stop]');
+const progress=()=>{const y=scrollY;let p=0;for(let i=0;i<stops.length;i++){const e=stops[i],top=e.offsetTop,len=e.offsetHeight-H,a=top+(i?len*.2:0),b=top+len*.72;
+  if(y<a){const pr=stops[i-1];if(!pr)return 0;const s=pr.offsetTop+(pr.offsetHeight-H)*.72;return i-1+ss(clamp((y-s)/(a-s),0,1))}if(y<=b)return i;p=i}return p};
+let P0=0,sm=null,mode='site',lastMove=-9,lastY=scrollY,sv=0,ptr={x:0,y:0,in:false},pl={x:0,y:0};
+const C={p:V(0,1.5,22),l:V(0,0,0),sx:0,sy:0,ap:.6,fov:35},focus={v:9,u:0};
+const roam={yaw:0,pitch:0,fov:35,ap:1,keys:{},auto:0,goal:null,until:0,look:V(),vel:V(),lv:V(),glance:0};
+const ray=new T.Raycaster(),nd=new T.Vector2(),plane=new T.Plane(V(0,0,1),0),hit=V();
+const setRay=e=>{nd.set(e.clientX/W*2-1,1-e.clientY/H*2);ray.setFromCamera(nd,cam)};
+const flick=e=>{setRay(e);let best=null;fruits.forEach(f=>{const q=ray.ray.distanceToPoint(f.body.getWorldPosition(VV));const z=VV.distanceTo(cam.position);if(q<.9&&(!best||z<best.z))best={f,z}});
+ if(best){best.f.vx-=.55;best.f.vz+=(Math.random()-.5)*.7;best.f.vs+=5;return true}};
+addEventListener('pointermove',e=>{const dx=e.clientX-ptr.x*W,dy=e.clientY-ptr.y*H;const was=ptr.in;ptr.x=e.clientX/W;ptr.y=e.clientY/H;ptr.in=true;
+ if(mode==='roam'){if(was&&(e.pointerType==='mouse'||e.buttons)&&Math.abs(dx)<250){if(roam.auto>.5)syncRoam();roam.yaw-=dx*.0042;roam.pitch=clamp(roam.pitch-dy*.0034,-1.1,1.1);if(Math.abs(dx)+Math.abs(dy)>0)lastMove=now}}
+ setRay(e);if(ray.ray.intersectPlane(plane,hit)){push.vx=clamp((hit.x-push.x)*.02,-.02,.02);push.vy=clamp((hit.y-push.y)*.02,-.02,.02);push.x=hit.x;push.y=hit.y;push.f=Math.min(1,push.f+.18)}});
+document.addEventListener('pointerleave',()=>{ptr.in=false;lastMove=-9});
+addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){ptr.x=e.clientX/W;ptr.y=e.clientY/H;ptr.in=true}if(!e.target.closest?.('a,button'))flick(e)});
+addEventListener('wheel',e=>{if(mode!=='roam')return;e.preventDefault();lastMove=now;const d=(e.deltaY||e.deltaX)*.02;if(e.shiftKey)roam.ap=clamp(roam.ap-d*.06,0,2.4);else roam.fov=clamp(roam.fov+d,8,62)},{passive:false});
+addEventListener('keydown',e=>{if(mode!=='roam')return;if(e.key==='Escape')return leave();const k=e.key.toLowerCase();if(/^([wasdqe]|arrow.*)$/.test(k)){if(roam.auto>.5)syncRoam();roam.keys[k]=1;lastMove=now;e.preventDefault()}});
+addEventListener('keyup',e=>{delete roam.keys[e.key.toLowerCase()]});addEventListener('blur',()=>{roam.keys={}});
+const syncRoam=()=>{const d=cam.getWorldDirection(V());roam.yaw=Math.atan2(-d.x,-d.z);roam.pitch=Math.asin(d.y);roam.fov=cam.fov;roam.vel.set(0,0,0);roam.auto=0;roam.goal=null;lastMove=now};
+let opener;
+const enter=e=>{opener=e.currentTarget;mode='roam';root.classList.add('roam');C.l.copy(cam.position).add(cam.getWorldDirection(V()).multiplyScalar(8));roam.look.copy(C.l);syncRoam();$('#roamOff').focus({preventScroll:true})};
+const leave=()=>{mode='site';root.classList.remove('roam');C.p.copy(cam.position);C.l.copy(cam.position).add(cam.getWorldDirection(V()).multiplyScalar(8));C.fov=cam.fov;opener?.focus({preventScroll:true})};
+$$('.roam-on').forEach(b=>b.addEventListener('click',enter));$('#roamOff').addEventListener('click',leave);
+
+/* wandering eye: pick something, walk over, study it, glance away */
+const sights=[...fruits.map(f=>({f,d:3.6,w:3})),{p:V(0,1.2,0),d:9,w:1},{p:V(-9,3.8,-9),d:8,w:1},{p:V(5.5,3.8,9),d:5,w:1}];let lastS=-1;
+const pick=()=>{let i;do i=Math.floor(Math.random()*sights.length);while(i===lastS);lastS=i;const s=sights[i],a=(Math.random()-.5)*2,b=s.p||s.f.pos;
+ const o=V(Math.sin(a),(Math.random()-.4)*.7,Math.cos(a)).normalize().multiplyScalar(s.d*(.8+Math.random()*.6));roam.goal={s,at:b.clone().add(o),orbit:(Math.random()-.5)*.16,fov:24+Math.random()*18};roam.until=now+7+Math.random()*5;roam.glance=now+3+Math.random()*3};
+const hand=(o,t,a)=>{if(calm)return;o.x+=(Math.sin(t*1.3)+Math.sin(t*2.7+1)*.5+Math.sin(t*5.3)*.16)*a;o.y+=(Math.sin(t*1.1+2)+Math.sin(t*2.3)*.5+Math.sin(t*6.1)*.16)*a};
+const spring=(p,v,g,k,dt)=>{const w=k,e=Math.exp(-w*dt),dx=p.clone().sub(g),q=v.clone().addScaledVector(dx,w).multiplyScalar(dt);v.addScaledVector(q,-w).multiplyScalar(e);p.copy(g).add(dx.add(q).multiplyScalar(e))};
+
+/* ---------- loop ---------- */
+let now=0,prev=performance.now(),acc=0,frame=0,slow=0,ready=false;
+const tick=ms=>{requestAnimationFrame(tick);const raw=(ms-prev)/1000;prev=ms;const dt=clamp(raw,.001,.05);now+=dt;time.value=calm?20:now+20;frame++;
+ if(frame>30&&raw<.5){slow=mix(slow,raw,.05);if(slow>.027&&dpr>.75&&frame%50===0){dpr=Math.max(.75,dpr*.82);size();slow=.017}}
+ const ease=k=>1-Math.exp(-k*dt);
+ const y=scrollY;sv=mix(sv,clamp((y-lastY)/dt/2500,-1.5,1.5),ease(8));lastY=y;wind=mix(wind,calm?0:Math.abs(sv)*.9+.12+.12*Math.sin(now*.4),ease(3));
+ P0=mode==='site'?progress():P0;sm=sm===null?P0:mix(sm,P0,ease(calm?40:3.2));
+ const i=Math.min(4,Math.floor(sm)),f=sm-i,A=shot(i),B=shot(i+1);
+ for(let k=0;k<4;k++)cur[k].copy(pal[i][k]).lerp(pal[i+1][k],f);
+ stops.forEach((s,k)=>{if(k&&k<5)s.style.setProperty('--w',calm?115:mix(116,50,clamp(Math.abs(sm-k)*1.6,0,1)).toFixed(1))});
+
+ /* fruit swing */
+ gust.value.set(sv*.6,0,0);
+ fruits.forEach((q,k)=>{const wx=calm?0:Math.sin(now*.7+q.seed)*.03,wz=calm?0:Math.sin(now*.53+q.seed*2)*.05+sv*.35;q.vx+=(-q.ax*5+wx-q.vx*.7)*dt;q.vz+=(-q.az*5+wz-q.vz*.7)*dt;q.ax+=q.vx*dt;q.az+=q.vz*dt;
+  q.vs+=(-q.sp*.6-q.vs*.8)*dt;q.sp+=q.vs*dt;
+  /* neighbours are hoisted out of frame, the next fruit drops in as you arrive */
+  const act=mode==='site'?ss(clamp(sm/.8,0,1))*ss(clamp((5-sm)/.5,0,1)):0;q.lift=mix(q.lift||0,act*7*ss(clamp((Math.abs(sm-k-1)-.3)/.6,0,1)),ease(5));q.pivot.position.y=q.pos.y+HANG+q.lift;
+  q.pivot.rotation.set(q.ax,0,q.az);q.body.rotation.set(-q.ax*1.6,(calm?0:Math.sin(now*.22+q.seed)*.5)+q.sp+sm*.5-k*.5,q.tilt-q.az*1.6)});
+ /* cloth */
+ if(!calm||frame<3){acc=Math.min(acc+dt,.05);while(acc>1/60){simCloth(now);acc-=1/60}cp.array.set(P);cp.needsUpdate=true;cg.computeVertexNormals()}
+ /* clouds breathe and drift */
+ puffs.forEach((q,k)=>{const t=calm?0:now;VV.set(q.x+Math.sin(t*.09+q.c)*1.1,q.y+Math.sin(t*.35+q.s)*.12,q.z);SC.setScalar(q.r*(1+.05*Math.sin(t*.8+q.s)));QQ.setFromEuler(EU.set(q.s+t*.03,q.s*2+t*.05,0));M4.compose(VV,QQ,SC);yarn.setMatrixAt(k,M4);core.setMatrixAt(k,M4)});yarn.instanceMatrix.needsUpdate=core.instanceMatrix.needsUpdate=true;
+
+ let fo,sh={x:0,y:0};
+ if(mode==='site'){
+  const e=ss(f);C.p.lerpVectors(A.p,B.p,e);C.p.z+=Math.sin(f*Math.PI)*1.3*(i<4?1:0);C.l.lerpVectors(A.l,B.l,e);C.ap=mix(A.ap,B.ap,e);
+  pl.x=mix(pl.x,ptr.in&&!calm?ptr.x-.5:0,ease(2.5));pl.y=mix(pl.y,ptr.in&&!calm?ptr.y-.5:0,ease(2.5));
+  const intro=calm?1:1-Math.pow(1-clamp(now/3.2,0,1),3);cam.position.copy(C.p);cam.position.x+=pl.x*1.1;cam.position.y-=pl.y*.7;
+  if(intro<1){cam.position.z+=(1-intro)*7;cam.position.y-=(1-intro)*3}
+  const L=C.l.clone();hand(L,now*.7,.016);cam.lookAt(L);cam.fov=mix(cam.fov,35,ease(5));sh.x=mix(A.sx,B.sx,e);sh.y=mix(A.sy,B.sy,e);
+  const near=Math.round(sm),d=near>0&&near<5?cam.position.distanceTo(F(near-1))-.55:cam.position.distanceTo(V(0,1,0));
+  /* on the hero, focus pulls from the fruit to the banner and back */
+  fo=near===0&&sm<.3&&!calm&&(now%11)>8.2?cam.position.distanceTo(F(2)):d;
+ }else{
+  const auto=!ptr.in||now-lastMove>3;if(auto&&!calm){if(roam.auto<.5){roam.auto=1;C.p.copy(cam.position);roam.look.copy(cam.position).add(cam.getWorldDirection(V()).multiplyScalar(6));roam.vel.set(0,0,0);roam.lv.set(0,0,0);C.fov=cam.fov}
+   if(!roam.goal||now>roam.until)pick();const g=roam.goal,s=g.s,tp=s.f?s.f.body.getWorldPosition(V()):s.p;
+   g.at.sub(tp).applyAxisAngle(V(0,1,0),g.orbit*dt).add(tp);const gl=now>roam.glance&&now<roam.glance+1.5;const lt=gl?fruits[(lastS+2)%4].pos:tp;
+   spring(C.p,roam.vel,g.at,1.05,dt);spring(roam.look,roam.lv,lt,2.1,dt);cam.position.copy(C.p);cam.position.y+=Math.sin(now*3.6)*.016*Math.min(1,roam.vel.length());
+   const L=roam.look.clone();hand(L,now,.024);cam.lookAt(L);cam.fov=mix(cam.fov,g.fov,ease(.8));fo=cam.position.distanceTo(lt)-(s.f?.5:0);
+  }else{roam.auto=0;const K=roam.keys,sp=4.5*dt,d=cam.getWorldDirection(V()),r=V().crossVectors(d,cam.up).normalize();
+   const m=V().addScaledVector(d,((K.w||K.arrowup)?1:0)-((K.s||K.arrowdown)?1:0)).addScaledVector(r,((K.d||K.arrowright)?1:0)-((K.a||K.arrowleft)?1:0));m.y+=(K.e?1:0)-(K.q?1:0);if(m.lengthSq())lastMove=now;
+   cam.position.addScaledVector(m,sp);cam.position.clampLength(0,26);cam.rotation.set(roam.pitch,roam.yaw,0,'YXZ');cam.fov=mix(cam.fov,roam.fov,ease(9));
+   let best=12,ba=.93;cam.updateMatrixWorld();const dd=cam.getWorldDirection(V());sights.forEach(s=>{const p=s.f?s.f.body.getWorldPosition(V()):s.p.clone(),q=p.sub(cam.position),l=q.length(),c=q.normalize().dot(dd);if(c>ba){ba=c;best=l-(s.f?.5:0)}});fo=best}
+  C.ap=roam.ap}
+ cam.updateMatrixWorld();cam.setViewOffset(W,H,-sh.x*W,sh.y*H,W,H);
+ /* focus eases like a hand on the ring, with a hair of overshoot */
+ focus.u+=((fo-focus.v)*26-focus.u*7.6)*dt;focus.v=Math.max(.6,focus.v+focus.u*dt);lens.uniforms.foc.value=focus.v;lens.uniforms.ap.value=mix(lens.uniforms.ap.value,C.ap*35/cam.fov,ease(4));
+
+ const covered=mode==='site'&&(()=>{const b=hv.getBoundingClientRect();return b.top<=0&&b.bottom>=H})();if(covered&&frame>5)return;
+ if(frame<4||frame%2===0){quad.material=skyMat;R.setRenderTarget(skyRT);R.render(qs,quadCam)}
+ dome.position.copy(cam.position);R.setRenderTarget(rt);R.render(scene,cam);quad.material=lens;R.setRenderTarget(null);R.render(qs,quadCam);
+ if(!ready){ready=true;root.classList.add('on')}
+};
+const hv=$('#harvest');
+R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();root.classList.remove('on')});
+window.__odd={roam,cam};
+requestAnimationFrame(tick);
+})().catch(e=>{console.warn('3D unavailable',e);$$('.roam-on').forEach(b=>b.hidden=true)});
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+---
+name: oddfruit-scroll-world
+description: Build a scroll-driven three.js website where one 3D world sits behind normal HTML and the camera flies to an object per section. Use for landing pages and product sites with real-time cloth, fur, glass, stone or metal, or sites like Oddfruit.
+---
+
+# Oddfruit scroll world
+
+A whole website in one HTML file, with no model or image files. The finished page is `index.html` in the same folder as this skill. Start from a copy of it.
+
+It loads three.js 0.160.0 from jsDelivr, and the Anybody and Figtree fonts from Google Fonts. Keep the three.js version pinned. If the 3D cannot start, the HTML title and text still work.
+
+## Order of the file
+
+| Section | What it holds |
+| --- | --- |
+| HTML | Nav, hero, four fruit sections, harvest list, footer, Roam bar. Each block has its own `<style>` just above it |
+| `SKIES`, `TITLE`, `CLOTH_*` | Sky colours per stop, banner word, banner colours |
+| `NOISE` | GLSL noise shared by every material: `ns`, `fbm`, `wor` (cells) |
+| painted sky | Brush strokes drawn into a wraparound texture |
+| studio light | Reflection boxes, sun, and `surf`, the material factory |
+| fruit | Shapes, materials, fur, glass, stems, cords, leaves |
+| cloth, yarn clouds, lens, camera, loop | One block each |
+
+## Quick changes
+
+| Want | Change |
+| --- | --- |
+| Other words | The HTML text |
+| Banner | `TITLE`, `CLOTH_BG`, `CLOTH_INK` |
+| Sky per section | A row of `SKIES`: top, middle, bottom, accent stroke |
+| Camera angle | A line in `shot`: `k(fruit, offset, shift)`. Positive shift puts the fruit on the right, negative on the left. Match it to the side the text is on |
+| Blur | `ap` in `shot`. 0 is all sharp, 1 is the default for close shots |
+| Fruit position | The numbers in the `fruit(...)` calls: x, y, z, top of shape, size |
+| Wind | `wind` in the loop |
+
+To add a fifth fruit: add a `<section class="stop" data-stop="5">` and make the footer 6, add a `fruit(...)`, a row in `SKIES` and a line in `shot`. Then raise the limits that assume six stops: `Math.min(4,...)`, `k<5`, `i<4`, `near<5` and `5-sm`.
+
+## How each part is made
+
+### Scroll to camera
+1. `progress` turns the scroll position into a number from 0 to 5. It rests on a whole number while a section is pinned and eases between them.
+2. `sm` follows it with a delay, so the camera feels heavy. Position, look point, sky colours, picture shift and aperture all blend from `sm`.
+3. `setViewOffset` slides the picture sideways or up to leave room for text, without turning the camera. On tall screens the fruit moves up and the camera steps back.
+4. Fruits that are not on show are hoisted up their cords, so nothing sits behind the text. The next one drops in as you arrive.
+
+### Painted sky
+Four layers of cells, each holding one stroke. A stroke picks a colour from the gradient at its centre, turns with a noise field, grows along its length, then fades and is born again elsewhere. It is drawn to a texture every second frame. The dome and the glass both read that texture.
+
+### Material factory `surf(options, body)`
+Wraps `MeshPhysicalMaterial`. The body is GLSL that reads `p` (object position) and `oU` (uv) and sets `col`, `rough`, `metal` and `hgt`. `hgt` becomes bumps through screen derivatives. Keep it small, or bumps look blocky.
+
+- Malachite: sine bands over distance to warped cell centres, with clearcoat.
+- Heat-tinted titanium: full metal, colour chosen by height plus noise, gold to red to violet to blue to cyan.
+- Leaves, bark, cord, pegs and cloth weave use the same factory.
+
+### Leopard fur
+The peach is drawn 34 times (22 on phones) as shells pushed along the normals. Each shell discards pixels outside a hair, and hairs thin towards the tip. Gravity, noise and scroll speed bend them. Spots are rings around cell centres.
+
+### Fluted glass
+A sine around the lemon tilts the normals into ribs. The view ray is bent once per colour channel and looks up the painted sky, then tinted yellow with Fresnel reflection and two highlights. It sees the sky only, not other objects.
+
+### Cloth
+A Verlet grid of 49 by 25 points (37 by 19 on phones), pinned at every sixth point. Each step adds wind, gravity and the pointer's push, then pulls every link back to length seven times. The word is a canvas texture, drawn after the font has loaded.
+
+### Yarn clouds
+One long tube is wound around a sphere on several axes, then instanced for every puff over a pale core. Puffs swell slowly.
+
+### Lens
+The scene is drawn to a half-float target with depth. One pass gathers 43 samples on a golden-angle disc, sized by distance from the focus plane, then does highlights, vignette and grain. Focus distance is a spring, so it overshoots a little like a hand on the ring.
+
+### Roam
+Moving the mouse turns the view. After 3 still seconds, or when the pointer leaves, the camera picks a sight, springs to it, orbits, and glances away.
+
+## Checks
+- `prefers-reduced-motion` stops the wind, drift and shake.
+- Resolution drops by itself when frames are slow, and drawing stops while the harvest list covers the scene.
+- After any camera change, look at every stop on a wide and a tall screen. Text must not land on a fruit.
