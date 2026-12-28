@@ -1,0 +1,15 @@
+---
+name: tide
+description: Build or adapt the Tide business website template - calm wellness page with moving waves. Single HTML file, no libraries.
+---
+# Tide
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. A canvas draws three filled sine waves each frame, each with its own wavelength, speed and opacity.
+4. With reduced motion on, one still frame is drawn.
+
+## Make it yours
+Wave height H*.72, amplitude 28, fill color.
+Replace the name, copy and hello@example.com.

@@ -1,0 +1,16 @@
+---
+name: pop
+description: Build or adapt the Pop business website template - bold agency page with tilting cards. Single HTML file, no libraries.
+---
+# Pop
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. Cards pop in with a springy scale, staggered.
+4. Pointer position sets rotateX/rotateY with perspective.
+5. The pop-in uses the `scale` property so it does not fight the tilt transform.
+
+## Make it yours
+--bg, card colors, tilt strength 18.
+Replace the name, copy and hello@example.com.

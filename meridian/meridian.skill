@@ -1,0 +1,15 @@
+---
+name: meridian
+description: Build or adapt the Meridian business website template - swiss layout with a morphing red shape. Single HTML file, no libraries.
+---
+# Meridian
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. A rule draws across the hero with scaleX from the left.
+4. .sq loops through rotation, border-radius and scale over 8s with a sharp cubic-bezier.
+
+## Make it yours
+The accent #e8381a, keyframes `s`.
+Replace the name, copy and hello@example.com.

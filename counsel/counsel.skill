@@ -1,0 +1,14 @@
+---
+name: counsel
+description: Build or adapt the Counsel business website template - serif consulting page with a rotating word. Single HTML file, no libraries.
+---
+# Counsel
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. .w clips one line; keyframes `w` step the word stack up, holding on each. The first word repeats at the end for a clean loop.
+
+## Make it yours
+The words inside .w (change the keyframe steps if the count changes).
+Replace the name, copy and hello@example.com.

@@ -1,0 +1,14 @@
+---
+name: orbit
+description: Build or adapt the Orbit business website template - product page with orbiting dots. Single HTML file, no libraries.
+---
+# Orbit
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. Each .r is a circle sized by --s and spun over --t seconds; its :after is the dot.
+
+## Make it yours
+The (size, time) pairs as inline --s and --t, the accent #5b4dff.
+Replace the name, copy and hello@example.com.

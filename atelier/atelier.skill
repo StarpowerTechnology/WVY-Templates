@@ -1,0 +1,15 @@
+---
+name: atelier
+description: Build or adapt the Atelier business website template - sliding arched gallery for studios. Single HTML file, no libraries.
+---
+# Atelier
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. The tile list is written twice and translated -50%, which loops it without a jump.
+4. Hover pauses the track and squares off the arch.
+
+## Make it yours
+Tile names and gradients (replace with photos as background images).
+Replace the name, copy and hello@example.com.

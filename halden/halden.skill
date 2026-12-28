@@ -1,0 +1,16 @@
+---
+name: halden
+description: Build or adapt the Halden business website template - blurred-in headline, pointer glow and stacking panels. Single HTML file, no libraries.
+---
+# Halden
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. Each headline word is a <b> with an --i index; keyframes `in` fade, lift, rotate and unblur it, delayed by --i.
+4. A radial-gradient on .hero is centered on --x/--y, which onpointermove updates.
+5. The .row panels use position:sticky; top:0, so each one stacks over the last.
+
+## Make it yours
+Headline words (keep --i in order), the three .row panels and their colors.
+Replace the name, copy and hello@example.com.

@@ -1,0 +1,15 @@
+---
+name: lattice
+description: Build or adapt the Lattice business website template - tech page with a particle network. Single HTML file, no libraries.
+---
+# Lattice
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. 70 points drift on a canvas and bounce at the edges.
+4. Pairs closer than 130px get a line that fades with distance.
+
+## Make it yours
+Point count, link distance, color #39d0ff.
+Replace the name, copy and hello@example.com.

@@ -1,0 +1,15 @@
+---
+name: aurora
+description: Build or adapt the Aurora business website template - shifting color glow and glass cards. Single HTML file, no libraries.
+---
+# Aurora
+
+## Method
+1. One HTML file with inline CSS and any JS; system or serif fonts.
+2. Nav, full-height hero, content, contact section.
+3. body:before is a fixed oversized layer of three radial gradients; keyframes `a` rotate and scale it, alternating over 14s.
+4. Cards use a translucent fill, thin border and backdrop-filter blur.
+
+## Make it yours
+The three gradient colors, --bg, --fg.
+Replace the name, copy and hello@example.com.

@@ -1,12 +1,66 @@
 # WVY Templates
 
-3D website templates made with three.js. Each one lives in its own folder as a single HTML file, with no 3D models or image files. Shapes, materials and movement are all made in code.
+Website templates: 3D ones made with three.js, and clean motion pages in plain HTML. Each one lives in its own folder as a single HTML file, with no 3D models or image files. Shapes, materials and movement are all made in code.
 
 ## Business Motion
 
 [![A large headline beside a soft gradient shape](business-motion/preview.png)](business-motion/index.html)
 
 A short, clean business landing page in plain HTML, CSS and JavaScript (no three.js). Name, text, email and figures are placeholders. Details are in [`business-motion.skill`](business-motion/business-motion.skill).
+
+## Halden
+
+[![Halden opening screen](halden/preview.png)](halden/index.html)
+
+Blurred-in headline, pointer glow and stacking panels. Plain HTML, CSS and JavaScript. Details are in [`halden.skill`](halden/halden.skill).
+
+## Aurora
+
+[![Aurora opening screen](aurora/preview.png)](aurora/index.html)
+
+Shifting color glow and glass cards. Plain HTML, CSS and JavaScript. Details are in [`aurora.skill`](aurora/aurora.skill).
+
+## Meridian
+
+[![Meridian opening screen](meridian/preview.png)](meridian/index.html)
+
+Swiss layout with a morphing red shape. Plain HTML, CSS and JavaScript. Details are in [`meridian.skill`](meridian/meridian.skill).
+
+## Orbit
+
+[![Orbit opening screen](orbit/preview.png)](orbit/index.html)
+
+Product page with orbiting dots. Plain HTML, CSS and JavaScript. Details are in [`orbit.skill`](orbit/orbit.skill).
+
+## Atelier
+
+[![Atelier opening screen](atelier/preview.png)](atelier/index.html)
+
+Sliding arched gallery for studios. Plain HTML, CSS and JavaScript. Details are in [`atelier.skill`](atelier/atelier.skill).
+
+## Counsel
+
+[![Counsel opening screen](counsel/preview.png)](counsel/index.html)
+
+Serif consulting page with a rotating word. Plain HTML, CSS and JavaScript. Details are in [`counsel.skill`](counsel/counsel.skill).
+
+## Tide
+
+[![Tide opening screen](tide/preview.png)](tide/index.html)
+
+Calm wellness page with moving waves. Plain HTML, CSS and JavaScript. Details are in [`tide.skill`](tide/tide.skill).
+
+## Lattice
+
+[![Lattice opening screen](lattice/preview.png)](lattice/index.html)
+
+Tech page with a particle network. Plain HTML, CSS and JavaScript. Details are in [`lattice.skill`](lattice/lattice.skill).
+
+## Pop
+
+[![Pop opening screen](pop/preview.png)](pop/index.html)
+
+Bold agency page with tilting cards. Plain HTML, CSS and JavaScript. Details are in [`pop.skill`](pop/pop.skill).
 
 ## Oddfruit
 

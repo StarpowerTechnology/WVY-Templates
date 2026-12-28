@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Halden business template</title>
+<style>
+*{margin:0;box-sizing:border-box}html{scroll-behavior:smooth}
+body{background:#0e0f0d;color:#f1efe7;font:16px/1.6 system-ui,sans-serif;overflow-x:hidden}
+nav,section,footer{padding:24px 7vw}nav{display:flex;justify-content:space-between}a{color:inherit;text-decoration:none}
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(circle at var(--x,70%) var(--y,40%),#d6ff3f30,transparent 40%)}
+h1{font-size:clamp(3rem,11vw,9rem);line-height:.95;letter-spacing:-.05em}
+h1 b{display:inline-block;animation:in .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*.12s);margin-right:.22em}
+@keyframes in{from{opacity:0;transform:translateY(.6em) rotate(6deg);filter:blur(12px)}}
+.row{position:sticky;top:0;min-height:60vh;display:flex;flex-direction:column;justify-content:center;background:#d6ff3f;color:#0e0f0d;border-radius:32px 32px 0 0}
+.row:nth-child(2){background:#f1efe7}.row:nth-child(3){background:#ff7a50}
+h2{font-size:clamp(2rem,6vw,4.5rem);line-height:1.1}
+.end{position:relative;background:#0e0f0d;text-align:center;padding-block:18vh}
+.btn{display:inline-block;margin-top:24px;padding:16px 34px;border:1px solid;border-radius:99px;transition:.3s}.btn:hover{background:#d6ff3f;color:#0e0f0d;letter-spacing:.06em}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav><b>Halden</b><a href="#contact">Contact</a></nav>
+<section class="hero"><h1><b style="--i:0">Ideas</b><b style="--i:1">built</b><b style="--i:2">to</b><b style="--i:3">grow.</b></h1><p>Scroll to see how we work.</p></section>
+<main>
+<section class="row"><h2>01 Discover</h2><p>We learn your business and your customers.</p></section>
+<section class="row"><h2>02 Design</h2><p>We shape a clear, simple experience.</p></section>
+<section class="row"><h2>03 Deliver</h2><p>We launch, measure and improve.</p></section>
+</main>
+<section class="end" id="contact"><h2>Start something.</h2><a class="btn" href="mailto:hello@example.com">hello@example.com</a></section>
+<script>
+const h=document.querySelector('.hero');
+h.onpointermove=e=>{const r=h.getBoundingClientRect();h.style.setProperty('--x',e.clientX-r.left+'px');h.style.setProperty('--y',e.clientY-r.top+'px')};
+</script></body></html>
