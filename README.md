@@ -1,6 +1,6 @@
 # WVY Templates
 
-3D website templates made with three.js. Each one lives in its own folder as a single HTML file, with no 3D models or image files. Shapes, materials and movement are all made in code.
+3D website templates made with three.js, plus lighter motion templates. Each one lives in its own folder as a single HTML file, with no 3D models or image files. Shapes, materials and movement are all made in code.
 
 ## Oddfruit
 
@@ -31,6 +31,16 @@ A flamingo knitted from thousands of yarn stitches stands in purple grass, under
 **Use your own words:** open [`index.html`](yarn-flamingo-titles/index.html) and change the text inside the three `<h2>` tags. The new words knit themselves.
 
 **How it was made:** [`yarn-flamingo-titles.skill`](yarn-flamingo-titles/yarn-flamingo-titles.skill) explains every part and what to change.
+
+## Clean Motion
+
+[![A headline and orange circle animating on a dark card](clean-motion/preview.gif)](clean-motion/index.html)
+
+A five-second looping title card. Click to pause.
+
+**Make it yours:** edit the text in [`index.html`](clean-motion/index.html), and the colours and loop length at the top.
+
+**How it was made:** [`clean-motion.skill`](clean-motion/clean-motion.skill).
 
 ## Controls for Yarn Flamingo Titles
 

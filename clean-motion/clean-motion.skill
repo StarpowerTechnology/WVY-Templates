@@ -1,0 +1,25 @@
+---
+name: clean-motion-title-card
+description: Build a short, clean, looping 16:9 motion title card in one HTML file with CSS animation. Use for title cards, intros and simple motion design templates.
+---
+
+# Clean motion title card
+
+The finished page is `index.html` beside this file. Start from a copy. It uses no libraries, images or three.js.
+
+## Method
+
+1. A 16:9 frame with `container-type:size`, so every size is in `cqw` and scales together.
+2. One shared loop length (`--len`, 5s) and one easing, `cubic-bezier(.76,0,.24,1)`, on every element.
+3. Each keyframe enters early, holds to about 80%, then leaves.
+4. Headline lines sit in `overflow:hidden` masks and slide up from below. The second line starts 0.1s later.
+5. The accent bar scales from the left, the subtitle fades up, the circle scales in and drifts larger.
+6. A click toggles `.paused`, which sets `animation-play-state:paused`.
+
+## Change it
+
+| Want | Change |
+| --- | --- |
+| Words | The two headline spans and the `<p>` |
+| Colours | `--bg`, `--fg`, `--accent` |
+| Loop length | `--len` |
