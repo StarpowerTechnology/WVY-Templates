@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Northfold business template</title>
+<style>
+:root{--bg:#f6f5f1;--ink:#141414;--accent:#3a5cff;--card:#fff}
+*{margin:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif;overflow-x:hidden}
+nav,section,footer{padding:24px 8vw}
+nav{display:flex;justify-content:space-between;position:sticky;top:0;background:#f6f5f1cc;backdrop-filter:blur(10px);z-index:2}
+a{color:inherit;text-decoration:none;margin-left:20px}
+.hero{min-height:85vh;display:grid;align-content:center;position:relative}
+.orb{position:absolute;right:5vw;top:15%;width:34vw;aspect-ratio:1;background:linear-gradient(135deg,var(--accent),#9ee7d8);filter:blur(40px);opacity:.55;animation:morph 12s ease-in-out infinite alternate;z-index:-1}
+@keyframes morph{0%{border-radius:40% 60% 70% 30%/40% 50% 60% 50%}100%{border-radius:70% 30% 40% 60%/60% 40% 50% 50%;transform:translate(-6vw,6vh) rotate(60deg)}}
+h1{font-size:clamp(2.6rem,8vw,6.5rem);line-height:1;letter-spacing:-.04em}
+h1 span{display:block;overflow:hidden;padding-bottom:.08em}
+h1 i{display:block;font-style:normal;animation:up 1s cubic-bezier(.2,.8,.2,1) both}
+h1 span+span i{animation-delay:.15s}
+@keyframes up{from{transform:translateY(110%)}}
+.btn{justify-self:start;margin:32px 0 0;padding:14px 28px;border-radius:99px;background:var(--ink);color:#fff;transition:.3s}
+.btn:hover{background:var(--accent);transform:translateY(-3px)}
+.marquee{overflow:hidden;white-space:nowrap;border-block:1px solid #0002;padding:16px 0;font-size:1.3rem}
+.marquee div{display:inline-block;animation:slide 20s linear infinite}
+@keyframes slide{to{transform:translateX(-50%)}}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--card);padding:32px;border-radius:20px;transition:transform .35s,box-shadow .35s}
+.card:hover{transform:translateY(-8px);box-shadow:0 20px 40px #0001}
+.stat{font-size:3.5rem;font-weight:700;color:var(--accent)}
+.reveal{opacity:0;translate:0 40px;transition:opacity .8s,translate .8s,transform .35s,box-shadow .35s}
+.reveal.in{opacity:1;translate:0 0}
+h2{font-size:2.2rem;margin-bottom:24px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav><b>Northfold</b><div><a href="#services">Services</a><a href="#results">Results</a><a href="#contact">Contact</a></div></nav>
+<section class="hero">
+  <div class="orb"></div>
+  <h1><span><i>Work that</i></span><span><i>moves forward.</i></span></h1>
+  <a class="btn" href="#contact">Start a project</a>
+</section>
+<div class="marquee"><div></div></div>
+<section id="services"><h2 class="reveal">Services</h2><div class="grid">
+  <div class="card reveal"><h3>Strategy</h3><p>Clear plans tied to your goals.</p></div>
+  <div class="card reveal"><h3>Design</h3><p>Simple, sharp brand and web design.</p></div>
+  <div class="card reveal"><h3>Growth</h3><p>Test, measure and improve.</p></div>
+</div></section>
+<section id="results"><h2 class="reveal">Results <small>(sample figures)</small></h2><div class="grid">
+  <div class="reveal"><div class="stat" data-n="120">0</div>projects shipped</div>
+  <div class="reveal"><div class="stat" data-n="40">0</div>partners</div>
+  <div class="reveal"><div class="stat" data-n="12">0</div>years in business</div>
+</div></section>
+<section id="contact"><h2 class="reveal">Let's talk.</h2><a class="btn reveal" style="margin:0" href="mailto:hello@example.com">hello@example.com</a></section>
+<footer>© Northfold</footer>
+<script>
+document.querySelector('.marquee div').textContent='Strategy ✦ Design ✦ Growth ✦ '.repeat(12);
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  io.unobserve(e.target);e.target.classList.add('in');
+  const s=e.target.querySelector('.stat');if(!s)return;
+  let t0;requestAnimationFrame(function f(t){t0??=t;const p=Math.min((t-t0)/1500,1);
+    s.textContent=Math.round(s.dataset.n*(1-(1-p)**3))+'+';if(p<1)requestAnimationFrame(f)});
+}),{threshold:.2});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

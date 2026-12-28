@@ -2,6 +2,12 @@
 
 3D website templates made with three.js. Each one lives in its own folder as a single HTML file, with no 3D models or image files. Shapes, materials and movement are all made in code.
 
+## Business Motion
+
+[![A large headline beside a soft gradient shape](business-motion/preview.png)](business-motion/index.html)
+
+A short, clean business landing page in plain HTML, CSS and JavaScript (no three.js). Name, text, email and figures are placeholders. Details are in [`business-motion.skill`](business-motion/business-motion.skill).
+
 ## Oddfruit
 
 [![A cloth banner and four strange fruit hanging on cords while the camera flies from one to the next](oddfruit/preview.gif)](oddfruit/index.html)

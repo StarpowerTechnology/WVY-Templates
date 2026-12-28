@@ -1,0 +1,11 @@
+---
+name: business-motion
+description: Clean single-file motion landing page for a business website.
+---
+Plain HTML, CSS and JS; no libraries.
+- Headline: lines slide up from a hidden overflow (keyframes `up`), second line delayed.
+- Gradient shape: blurred, `morph` animates border-radius, position and rotation.
+- Marquee: repeated text moved by `slide`.
+- Cards lift on hover; IntersectionObserver reveals sections and counts up stats.
+- prefers-reduced-motion turns off animation.
+Edit colors in `:root`. Name, copy, email and figures are placeholders.
